@@ -1,14 +1,36 @@
 name: Release Obsidian plugin
 
-# Start it from the Actions tab ("Run workflow"), or push a tag that equals the version.
+# A push to main with a version that has no release yet makes a draft release. Publishing it stays a manual step.
+# "Run workflow" in the Actions tab and a pushed tag that equals the version do the same.
 on:
     workflow_dispatch:
     push:
+        branches:
+            - main
         tags:
             - '*'
 
+concurrency:
+    group: release
+
 jobs:
+    check:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # drafts are only visible with write access
+        outputs:
+            needed: ${{ steps.check.outputs.needed }}
+        steps:
+            - uses: actions/checkout@v6
+            - name: Look for a release of this version
+              id: check
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: .github/release-needed.sh
+
     build:
+        needs: check
+        if: needs.check.outputs.needed == 'true'
         runs-on: ubuntu-latest
         permissions:
             contents: write
