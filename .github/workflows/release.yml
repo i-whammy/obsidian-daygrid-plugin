@@ -1,6 +1,8 @@
 name: Release Obsidian plugin
 
+# Start it from the Actions tab ("Run workflow"), or push a tag that equals the version.
 on:
+    workflow_dispatch:
     push:
         tags:
             - '*'
@@ -19,8 +21,11 @@ jobs:
                   node-version: 24
                   cache: 'npm'
             - run: npm ci
-            - name: Check that the tag matches manifest.json
-              run: test "$GITHUB_REF_NAME" = "$(jq -r .version manifest.json)"
+            - name: Read the version from manifest.json
+              run: |
+                  version="$(jq -r .version manifest.json)"
+                  echo "VERSION=$version" >> "$GITHUB_ENV"
+                  if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "$version"; fi
             - run: npm run lint
             - run: npm test
             - run: xvfb-run -a npm run test:e2e
@@ -33,4 +38,10 @@ jobs:
             - name: Create a draft release
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: gh release create "$GITHUB_REF_NAME" --title="$GITHUB_REF_NAME" --draft main.js manifest.json styles.css
+              # Publishing a draft creates its tag, which starts this workflow again; then there is nothing left to do.
+              run: |
+                  if gh release view "$VERSION" > /dev/null 2>&1; then
+                      echo "Release $VERSION already exists"
+                  else
+                      gh release create "$VERSION" --title="$VERSION" --target "$GITHUB_SHA" --draft main.js manifest.json styles.css
+                  fi

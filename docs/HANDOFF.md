@@ -18,8 +18,8 @@
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
 - テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - 未検証: リリースのワークフロー、WindowsとmacOS、実機のスマートフォン、数千件のノートがある保管庫での速さ
-- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（非公開）。CIのワークフローはGitHub Actionsで通過
-- 未着手: リポジトリの公開、リリース、コミュニティへの申請
+- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。CIのワークフローはGitHub Actionsで通過
+- 未着手: 0.1.0のリリース、コミュニティへの申請
 
 ## 使い方の要点
 
@@ -129,8 +129,9 @@ xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
 
 ## 公開の手順
 
-1. リポジトリを公開にする
-2. `0.1.0` のタグをpushする（`v` は付けない）。テストのあと、下書きのリリースができる。**このワークフローはまだ動かしていません**
-3. 下書きのリリースを公開する
-4. community.obsidian.mdにサインインして申請する（初回だけ、ユーザー本人が行う）
-5. 2回目以降は `npm version patch` とタグのpushだけ。Journal Createrのリポジトリにあるリリース用のスキルも流用できる
+1. GitHubの **Actions → Release Obsidian plugin → Run workflow** を押す。テストのあと、`manifest.json` の版で下書きのリリースができる。**このワークフローはまだ動かしていません**
+2. 下書きのリリースの中身を確かめて公開する。このときタグ（`v` は付けない）も付き、同じワークフローがもう一度動くが、リリースがあるので何もせずに終わる
+3. community.obsidian.mdにサインインして申請する（初回だけ、ユーザー本人が行う）
+4. 2回目以降は `CHANGELOG.md` を書き、`npm version patch --no-git-tag-version` で版を上げてpushしてから、1と2を行う
+
+手元のPCからタグをpushしても、1と同じ下書きができます。Claudeのクラウド環境からはタグをpushできませんでした（HTTP 403）。
