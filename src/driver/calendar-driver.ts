@@ -9,7 +9,8 @@ export interface CalendarDriver {
 
 export function createCalendarDriver(): CalendarDriver {
 	return {
-		today: () => moment().format('YYYY-MM-DD'),
+		// Not moment(): the community review type-checks it as something that can't be called.
+		today: () => moment.utc().local().format('YYYY-MM-DD'),
 		localeWeekStart: () => moment.localeData().firstDayOfWeek(),
 	};
 }

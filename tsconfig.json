@@ -3,6 +3,7 @@
 		"module": "ESNext",
 		"target": "ES2021",
 		"strict": true,
+		"esModuleInterop": true,
 		"allowJs": true,
 		"noImplicitReturns": true,
 		"noFallthroughCasesInSwitch": true,

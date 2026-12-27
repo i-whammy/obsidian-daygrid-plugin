@@ -18,10 +18,10 @@
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
 - テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - 未検証: WindowsとmacOS、実機のスマートフォン、数千件のノートがある保管庫での速さ
-- リポジトリ: `i-whammy/obsidian-habit-stamps-plugin`（公開）。改名前の `obsidian-habit-heatmap-plugin` からは転送される。CIのワークフローはGitHub Actionsで通過
+- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。**名前は変えない**（下の「審査」を参照）。CIのワークフローはGitHub Actionsで通過
 - リリース: 0.1.0を2026-12-27に、改名前の名前（Habit Heatmap）で公開。改名後の最初の版0.2.0も同じ日に公開
 - 申請: 0.1.0での申請は、ID `habit-heatmap` が使用中で登録できなかった。0.2.0で申請し直し、`https://community.obsidian.md/plugins/habit-stamps` に登録された。審査の結果はこのページで見られる（2026-12-27 13:45時点では審査待ち）
-- 審査: 0.2.0は「could not be completed」で止まり、Previewも失敗した（2026-12-27）。同じ日のほかのプラグインは審査が済んでいる。コミュニティの登録が改名前のリポジトリ名のままなのが原因の候補で、未確認
+- 審査: 0.2.0は、リポジトリを `obsidian-habit-stamps-plugin` に改名していた間、「could not be completed」で止まった。元の名前に戻すとPreviewは通った（2026-12-27）。コミュニティの登録は申請時のリポジトリ名を持ち、変えられるのは運営だけなので、名前を変えるなら先に公式Discordの #community-directory で相談する。Previewの型の警告は0.2.1で直した
 
 ## 使い方の要点
 
@@ -138,7 +138,7 @@ xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
 1. GitHubの **Actions → Release Obsidian plugin → Run workflow** を押す。テストのあと、`manifest.json` の版で下書きのリリースができる。説明文には `CHANGELOG.md` のその版の節が入る（節がないと失敗する）
 2. **できた下書きを編集して**公開する（新しいリリースを別に作らない）。このときタグ（`v` は付けない）も付き、同じワークフローがもう一度動く。公開済みのリリースにファイルが足りなければ、ここで足される
 3. community.obsidian.mdにサインインして申請する（初回だけ、ユーザー本人が行う）
-   - 審査が途中で止まったら、コミュニティの管理画面の **Review branch** で試しの審査ができる。公式の説明にある **Request review** は、2026-12-27の時点で画面になかった
+   - 審査が途中で止まったら、コミュニティの管理画面の **Review branch** で試しの審査ができる。公式の説明にある **Request review** は、2026-12-27の時点で画面になかった。公式の説明では、版を上げて新しいリリースを公開すると審査が動く
 4. 2回目以降は `CHANGELOG.md` を書き、`npm version patch --no-git-tag-version` で版を上げてpushしてから、1と2を行う
 
 手元のPCからタグをpushしても、1と同じ下書きができます。Claudeのクラウド環境からはタグをpushできませんでした（HTTP 403）。

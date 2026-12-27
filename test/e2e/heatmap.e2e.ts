@@ -54,7 +54,7 @@ async function openPage(yaml: string): Promise<void> {
 	await $('.workspace-leaf.mod-active .habit-stamps').waitForExist();
 }
 
-const today = () => browser.executeObsidian(({ obsidian }) => obsidian.moment().format('YYYY-MM-DD'));
+const today = () => browser.executeObsidian(({ obsidian }) => obsidian.moment.utc().local().format('YYYY-MM-DD'));
 const status = (habit: string, date: string) =>
 	browser.execute(
 		(name, iso) => {

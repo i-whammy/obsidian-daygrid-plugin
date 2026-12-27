@@ -39,7 +39,7 @@ export function createVaultDriver(app: App): VaultDriver {
 		listNotePaths: () => app.vault.getMarkdownFiles().map((file) => file.path),
 
 		parseDate(name, format) {
-			const date = moment(name, format, true);
+			const date = moment.utc(name, format, true);
 			return date.isValid() ? date.format('YYYY-MM-DD') : null;
 		},
 

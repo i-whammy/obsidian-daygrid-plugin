@@ -1,6 +1,6 @@
 {
 	"name": "habit-stamps",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"private": true,
 	"description": "Obsidian plugin: habits in daily notes as a two-state heatmap",
 	"main": "main.js",

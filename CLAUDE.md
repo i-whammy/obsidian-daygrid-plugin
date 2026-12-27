@@ -19,3 +19,4 @@
 - 画面の文言は `src/handler/messages.ts` に日本語と英語の両方を書く
 - `minAppVersion` を変えたら `test:e2e` の earliest も自動で変わる
 - `package.json` の `build` は本番ビルド専用にする（公式の自動審査が実行するため）
+- `tsconfig.json` の `esModuleInterop` は外さない。コミュニティの審査がこの設定で型を調べるため。`moment()` は呼べない型になるので、`moment.utc()` などの関数を使う

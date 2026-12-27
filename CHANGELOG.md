@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed the type warnings from the community review. Nothing changes in how the plugin works.
+
 ## 0.2.0
 
 - **Renamed to Habit Stamps** (plugin ID `habit-stamps`), because the previous name and ID were already in use in the community directory.
