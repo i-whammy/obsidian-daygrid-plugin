@@ -18,9 +18,9 @@
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
 - テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - 未検証: WindowsとmacOS、実機のスマートフォン、数千件のノートがある保管庫での速さ
-- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。名前は改名前のまま。CIのワークフローはGitHub Actionsで通過
-- リリース: 0.1.0を2026-12-27に、改名前の名前（Habit Heatmap）で公開。改名後の最初の版は0.2.0
-- 申請: 0.1.0での申請は、ID `habit-heatmap` が使用中で登録できなかった。0.2.0で申請し直す
+- リポジトリ: `i-whammy/obsidian-habit-stamps-plugin`（公開）。改名前の `obsidian-habit-heatmap-plugin` からは転送される。CIのワークフローはGitHub Actionsで通過
+- リリース: 0.1.0を2026-12-27に、改名前の名前（Habit Heatmap）で公開。改名後の最初の版0.2.0も同じ日に公開
+- 申請: 0.1.0での申請は、ID `habit-heatmap` が使用中で登録できなかった。0.2.0で申請し直し、`https://community.obsidian.md/plugins/habit-stamps` に登録された。審査の結果はこのページで見られる（2026-12-27 13:45時点では審査待ち）
 
 ## 使い方の要点
 
