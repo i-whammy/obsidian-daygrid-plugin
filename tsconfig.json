@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"target": "ES2021",
+		"strict": true,
+		"allowJs": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedIndexedAccess": true,
+		"moduleResolution": "bundler",
+		"isolatedModules": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"lib": ["ES2021", "DOM"],
+		"types": ["node", "mocha", "@wdio/globals/types", "wdio-obsidian-service"]
+	},
+	"include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.ts", "wdio.conf.mts"]
+}

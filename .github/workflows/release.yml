@@ -1,0 +1,36 @@
+name: Release Obsidian plugin
+
+on:
+    push:
+        tags:
+            - '*'
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: 'npm'
+            - run: npm ci
+            - name: Check that the tag matches manifest.json
+              run: test "$GITHUB_REF_NAME" = "$(jq -r .version manifest.json)"
+            - run: npm run lint
+            - run: npm test
+            - run: xvfb-run -a npm run test:e2e
+            - name: Attest build provenance
+              uses: actions/attest@v4
+              with:
+                  subject-path: |
+                      main.js
+                      styles.css
+            - name: Create a draft release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: gh release create "$GITHUB_REF_NAME" --title="$GITHUB_REF_NAME" --draft main.js manifest.json styles.css

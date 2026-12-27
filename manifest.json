@@ -1,0 +1,9 @@
+{
+	"id": "habit-heatmap",
+	"name": "Habit Heatmap",
+	"version": "0.1.0",
+	"minAppVersion": "1.6.7",
+	"description": "Shows habits recorded in daily notes, as task checkboxes or properties, as a done or not done heatmap. No other plugin needed.",
+	"author": "i-whammy",
+	"isDesktopOnly": false
+}
