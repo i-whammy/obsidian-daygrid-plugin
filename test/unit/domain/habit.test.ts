@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judgeDay, judgeValue, normalizeTask, parseTaskLine, toNumber, type Habit } from '../../src/core/record';
+import { judgeDay, judgeValue, normalizeTask, parseTaskLine, toNumber, type Habit } from '../../../src/domain/habit';
 
 describe('parseTaskLine', () => {
 	it.each([

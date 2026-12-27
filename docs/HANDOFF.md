@@ -16,7 +16,7 @@
 ## 現状
 
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
-- テスト: ユニット82件。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
+- テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - 未検証: リリースのワークフロー、WindowsとmacOS、実機のスマートフォン、数千件のノートがある保管庫での速さ
 - リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（非公開）。CIのワークフローはGitHub Actionsで通過
 - 未着手: リポジトリの公開、リリース、コミュニティへの申請
@@ -68,6 +68,7 @@ habits:
 | プラグインはノートに書き込まない | 最小限にするため。データを壊す心配もない |
 | 保存場所は `daily-notes.json` を読む | 非公開APIを使わずに、コアプラグインの設定に従える |
 | コードブロックにし、Basesのビューにしない | Basesは本文のチェックボックスを読めないと理解している（公式の資料での確認はしていない） |
+| srcを4層に分け、層の決まりをESLintで検査する | ユーザーの指定。検査は、続きを別の環境で進めても崩れないようにするため |
 | E2EはWebdriverIO（wdio-obsidian-service） | Obsidianの入手、起動、保管庫の準備を任せられる。**仮の選択**で、Playwrightにするかはユーザーが未決定 |
 | 名前は `Habit Heatmap`、IDは `habit-heatmap` | ユーザーが2026-12-27に決定。IDは公開後に変えられない |
 | ライセンス0BSD、作者名i-whammy、リリースは下書きで作る | 既存のプラグインJournal Createrに合わせた |
@@ -86,15 +87,31 @@ habits:
 
 ## 構成
 
+ユーザーの指定（2026-12-27）による4層です。Obsidianに依存する箇所を減らし、`domain` と `usecase` をVitestだけでテストできるようにしています。
+
 ```
-src/core/          判定、日付、設定の解釈（Obsidianに依存しない）
-src/daily-notes.ts Daily noteの場所を調べ、タスクとプロパティを読む
-src/heatmap-block.ts コードブロックの描画と自動更新
-src/settings.ts    設定画面（1.13以降の宣言的な形と、それ以前向けの形）
-test/unit/         Vitest
-test/e2e/          実際のObsidianでのテスト
+src/main.ts    入口。driverを作り、handlerに渡す
+src/handler/   Obsidianからの操作（ブロックの描画、クリック、コマンド、設定画面）を受け、usecaseを呼ぶ。画面への描画と文言もここ
+src/usecase/   処理の流れ。外から呼ぶ関数をexportし、driverは引数で受け取る
+src/domain/    型とドメインロジック。Obsidianにも他の層にも依存しない
+src/driver/    Obsidianへの操作（ノートの読み取り、日付の解釈、設定の保存など）を抽象化した型と、その実装
+test/unit/     Vitest。domainとusecaseのexportされた関数だけを対象にする
+test/e2e/      実際のObsidianでのテスト。handlerとdriverはここで確かめる
 test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 ```
+
+依存の向きは `handler → usecase → domain` と `usecase → driver` です。
+
+| 層 | importできないもの（ESLintで検査） |
+| --- | --- |
+| domain | `obsidian`、usecase、handler、driver |
+| usecase | `obsidian`、handler |
+| driver | usecase、handler |
+| handler | driver |
+
+- usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
+- usecaseはdriverの型だけをimportし、実物は引数で受け取る。テストでは `test/unit/usecase/fake-drivers.ts` のメモリ上の保管庫を渡す
+- 画面への描画はdriverではなくhandlerに置いた。usecaseが描く内容をすべてデータで返し、handlerはそれを画面に置くだけにするため
 
 ## ビルドとテスト
 

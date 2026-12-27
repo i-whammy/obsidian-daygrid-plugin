@@ -10,9 +10,12 @@
 
 ## 決まりごと
 
-- `src/core/` は `obsidian` をimportしない。判定と日付の計算はここに置き、`test/unit/` でテストする
+- `src/` は handler → usecase → domain、usecase → driver の4層。importの決まりは `npm run lint` が検査する。詳しくは `docs/HANDOFF.md` の「構成」
+- `obsidian` をimportしてよいのは handler、driver、`main.ts` だけ
+- usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
+- 単体テストはVitestで、domainとusecaseのexportされた関数だけを対象にする。handlerとdriverはE2Eで確かめる
 - 日付は `YYYY-MM-DD` の文字列で扱う（時差で日がずれないようにするため）
 - Dataviewなど他のプラグインに依存しない。ノートへの書き込みもしない
-- 画面の文言は `src/i18n.ts` に日本語と英語の両方を書く
+- 画面の文言は `src/handler/messages.ts` に日本語と英語の両方を書く
 - `minAppVersion` を変えたら `test:e2e` の earliest も自動で変わる
 - `package.json` の `build` は本番ビルド専用にする（公式の自動審査が実行するため）

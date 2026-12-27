@@ -22,6 +22,7 @@ export interface TaskEntry {
 	done: boolean;
 }
 
+/** What a daily note holds that habits are judged by. */
 export interface DayRecord {
 	properties: Record<string, unknown>;
 	tasks: TaskEntry[];
