@@ -1,5 +1,6 @@
 import { $, $$, browser, expect } from '@wdio/globals';
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { obsidianPage } from 'wdio-obsidian-service';
 
 const block = (yaml: string) => `\n\n本文\n\n\`\`\`habit-heatmap\n${yaml}\n\`\`\`\n`;
@@ -37,6 +38,14 @@ async function doneByHabit(): Promise<Record<string, number[]>> {
 		}
 		return result;
 	});
+}
+
+/** Obsidian indexes new notes one by one, so wait for the whole result, not for its first part. */
+async function expectDone(expected: Record<string, number[]>): Promise<void> {
+	const matches = async () => isDeepStrictEqual(await doneByHabit(), expected);
+	// On a timeout, fall through to the assertion, which shows the difference.
+	await browser.waitUntil(matches).catch(() => undefined);
+	expect(await doneByHabit()).toEqual(expected);
 }
 
 async function openPage(yaml: string): Promise<void> {
@@ -97,8 +106,7 @@ describe('habit-heatmap', () => {
 
 	it('draws tasks and properties from daily notes in one month table', async () => {
 		await openPage(`month: 2025-02\n${HABITS}`);
-		await browser.waitUntil(async () => (await doneByHabit())['読書']?.length === 3);
-		expect(await doneByHabit()).toEqual({
+		await expectDone({
 			読書: [1, 2, 4],
 			ストレッチ: [6],
 			'8,000歩': [2, 6],
@@ -160,7 +168,7 @@ describe('habit-heatmap', () => {
 		await openPage('month: 2025-03\nhabits: 読書');
 		await $('.habit-heatmap-nav button:first-child').click();
 		await expect($('.habit-heatmap-period')).toHaveText('2025-02');
-		await browser.waitUntil(async () => (await doneByHabit())['読書']?.length === 3);
+		await expectDone({ 読書: [1, 2, 4] });
 	});
 
 	it('follows another folder and a nested date format', async () => {
@@ -170,7 +178,7 @@ describe('habit-heatmap', () => {
 		);
 		await obsidianPage.write('log/2025/02/2025-02-10.md', '- [x] 読書\n');
 		await openPage('month: 2025-02\nhabits: 読書');
-		await browser.waitUntil(async () => (await doneByHabit())['読書']?.join() === '10');
+		await expectDone({ 読書: [10] });
 	});
 
 	it('explains a mistake in the block', async () => {
