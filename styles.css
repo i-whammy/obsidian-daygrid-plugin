@@ -1,104 +1,104 @@
-.habit-heatmap {
-	--habit-heatmap-done: var(--interactive-accent);
-	--habit-heatmap-empty: var(--background-modifier-border);
-	--habit-heatmap-size: 11px;
-	--habit-heatmap-gap: 2px;
+.habit-stamps {
+	--habit-stamps-done: var(--interactive-accent);
+	--habit-stamps-empty: var(--background-modifier-border);
+	--habit-stamps-size: 11px;
+	--habit-stamps-gap: 2px;
 	font-size: var(--font-ui-smaller);
 }
 
-.habit-heatmap-error {
+.habit-stamps-error {
 	color: var(--text-error);
 	padding: var(--size-4-2);
 }
 
-.habit-heatmap-nav {
+.habit-stamps-nav {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-1);
 	color: var(--text-muted);
 }
 
-.habit-heatmap-habit {
+.habit-stamps-habit {
 	margin-block: var(--size-4-2) var(--size-4-4);
 }
 
-.habit-heatmap-header {
+.habit-stamps-header {
 	display: flex;
 	justify-content: space-between;
 	gap: var(--size-4-2);
 }
 
-.habit-heatmap .habit-heatmap-name {
+.habit-stamps .habit-stamps-name {
 	color: var(--text-normal);
 	font-weight: var(--font-semibold);
 }
 
-.habit-heatmap .habit-heatmap-stats {
+.habit-stamps .habit-stamps-stats {
 	color: var(--text-muted);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
 
-.habit-heatmap-scroll {
+.habit-stamps-scroll {
 	position: relative;
 	overflow-x: auto;
 	padding-bottom: var(--size-4-1);
 }
 
-.habit-heatmap-cell {
-	width: var(--habit-heatmap-size);
-	height: var(--habit-heatmap-size);
+.habit-stamps-cell {
+	width: var(--habit-stamps-size);
+	height: var(--habit-stamps-size);
 	box-sizing: border-box;
 	border-radius: 2px;
 }
 
-.habit-heatmap-cell[data-status] {
-	background-color: var(--habit-heatmap-empty);
+.habit-stamps-cell[data-status] {
+	background-color: var(--habit-stamps-empty);
 }
 
-.habit-heatmap-cell[data-status='done'] {
-	background-color: var(--habit-heatmap-done);
+.habit-stamps-cell[data-status='done'] {
+	background-color: var(--habit-stamps-done);
 }
 
-.habit-heatmap-cell.is-future {
+.habit-stamps-cell.is-future {
 	opacity: 0.35;
 }
 
-.habit-heatmap-cell.is-today {
+.habit-stamps-cell.is-today {
 	box-shadow: inset 0 0 0 1px var(--text-normal);
 }
 
-.habit-heatmap-cell.has-note {
+.habit-stamps-cell.has-note {
 	cursor: pointer;
 }
 
 /* Year: columns of weeks */
-.habit-heatmap-year {
+.habit-stamps-year {
 	display: flex;
-	gap: var(--habit-heatmap-gap);
+	gap: var(--habit-stamps-gap);
 	width: max-content;
 }
 
-.habit-heatmap-week {
+.habit-stamps-week {
 	display: flex;
 	flex-direction: column;
-	gap: var(--habit-heatmap-gap);
-	width: var(--habit-heatmap-size);
+	gap: var(--habit-stamps-gap);
+	width: var(--habit-stamps-size);
 }
 
-.habit-heatmap-weekdays {
+.habit-stamps-weekdays {
 	width: auto;
 	margin-inline-end: 2px;
 	color: var(--text-faint);
 }
 
-.habit-heatmap-weekdays > div {
-	height: var(--habit-heatmap-size);
+.habit-stamps-weekdays > div {
+	height: var(--habit-stamps-size);
 	font-size: 9px;
-	line-height: var(--habit-heatmap-size);
+	line-height: var(--habit-stamps-size);
 }
 
-.habit-heatmap-week > .habit-heatmap-month-label {
+.habit-stamps-week > .habit-stamps-month-label {
 	height: 14px;
 	color: var(--text-faint);
 	font-size: 10px;
@@ -107,14 +107,14 @@
 }
 
 /* Month: a row per habit */
-.habit-heatmap .habit-heatmap-month {
-	--habit-heatmap-size: 12px;
+.habit-stamps .habit-stamps-month {
+	--habit-stamps-size: 12px;
 	width: max-content;
 	margin: 0;
 	border-collapse: collapse;
 }
 
-.habit-heatmap .habit-heatmap-month :is(th, td) {
+.habit-stamps .habit-stamps-month :is(th, td) {
 	min-width: 0;
 	padding: 2px 1px;
 	border: none;
@@ -124,20 +124,20 @@
 	vertical-align: middle;
 }
 
-.habit-heatmap .habit-heatmap-month thead th {
+.habit-stamps .habit-stamps-month thead th {
 	color: var(--text-faint);
 	font-size: 9px;
 	font-weight: normal;
 	line-height: 1.2;
 }
 
-.habit-heatmap .habit-heatmap-month thead th.is-today {
+.habit-stamps .habit-stamps-month thead th.is-today {
 	color: var(--text-normal);
 	font-weight: var(--font-semibold);
 }
 
-.habit-heatmap .habit-heatmap-month tbody th,
-.habit-heatmap .habit-heatmap-month thead th:first-child {
+.habit-stamps .habit-stamps-month tbody th,
+.habit-stamps .habit-stamps-month thead th:first-child {
 	position: sticky;
 	inset-inline-start: 0;
 	z-index: 1;
@@ -150,6 +150,6 @@
 	white-space: nowrap;
 }
 
-.habit-heatmap .habit-heatmap-month td.habit-heatmap-stats {
+.habit-stamps .habit-stamps-month td.habit-stamps-stats {
 	padding-inline-start: var(--size-4-2);
 }

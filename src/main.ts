@@ -9,7 +9,7 @@ import { messagesFor } from './handler/messages';
 import { startPlugin } from './handler/start-plugin';
 
 /** The entry point. Creates the drivers here, so that no other layer has to know how they are made. */
-export default class HabitHeatmapPlugin extends Plugin {
+export default class HabitStampsPlugin extends Plugin {
 	settings: Settings = DEFAULT_SETTINGS;
 	messages = messagesFor(moment.locale());
 	events = new Events();

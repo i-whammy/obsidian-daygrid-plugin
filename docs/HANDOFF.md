@@ -1,4 +1,4 @@
-# 引き継ぎ資料: Habit Heatmap
+# 引き継ぎ資料: Habit Stamps
 
 2026年12月27日時点。どの環境（Claudeのプロジェクト、Claude Code、手元のエディタ）でも、このフォルダだけで続きを始められるように書いています。
 
@@ -18,9 +18,9 @@
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
 - テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - 未検証: WindowsとmacOS、実機のスマートフォン、数千件のノートがある保管庫での速さ
-- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。CIのワークフローはGitHub Actionsで通過
-- リリース: 0.1.0を2026-12-27に公開
-- 未着手: コミュニティへの申請
+- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。名前は改名前のまま。CIのワークフローはGitHub Actionsで通過
+- リリース: 0.1.0を2026-12-27に、改名前の名前（Habit Heatmap）で公開。改名後の最初の版は0.2.0
+- 申請: 0.1.0での申請は、ID `habit-heatmap` が使用中で登録できなかった。0.2.0で申請し直す
 
 ## 使い方の要点
 
@@ -38,7 +38,7 @@ Daily note:
 見たいページ:
 
 ````markdown
-```habit-heatmap
+```habit-stamps
 view: month
 habits:
   - 読書
@@ -71,7 +71,7 @@ habits:
 | コードブロックにし、Basesのビューにしない | Basesは本文のチェックボックスを読めないと理解している（公式の資料での確認はしていない） |
 | srcを4層に分け、層の決まりをESLintで検査する | ユーザーの指定。検査は、続きを別の環境で進めても崩れないようにするため |
 | E2EはWebdriverIO（wdio-obsidian-service） | Obsidianの入手、起動、保管庫の準備を任せられる。**仮の選択**で、Playwrightにするかはユーザーが未決定 |
-| 名前は `Habit Heatmap`、IDは `habit-heatmap` | ユーザーが2026-12-27に決定。IDは公開後に変えられない |
+| 名前は `Habit Stamps`、IDとコードブロック名は `habit-stamps` | ユーザーが2026-12-27に決定。最初の `habit-heatmap` は別の作者のプラグインが使用中で、ブロック名も同じだった。IDは登録後に変えられない |
 | ライセンス0BSD、作者名i-whammy、リリースは下書きで作る | 既存のプラグインJournal Createrに合わせた |
 
 ## 近い既製品（2026-12-27に各説明ページで確認、動作は未確認）
@@ -127,6 +127,10 @@ xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
 - E2Eは初回にObsidian本体を `.obsidian-cache/` へダウンロードします。このフォルダはコミットしないでください
 - 画面画像は `test/output/` にできます
 - wdio-obsidian-service 3.5.0の `resetVault()` は、変更された日本語のノートを文字化けさせて戻します。テストでは使わず、変えたファイルを書き戻しています
+
+## IDの空きの調べ方
+
+`https://community.obsidian.md/plugins/<ID>` を開き、404なら公開中の登録はありません。obsidian-releasesの `community-plugins.json` とコミュニティの検索には載らない登録があり、`habit-heatmap` もその1つでした。審査中や予約済みのIDは、申請するまで分かりません。
 
 ## 公開の手順
 

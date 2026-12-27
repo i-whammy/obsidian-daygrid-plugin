@@ -40,6 +40,6 @@ describe('insertStarterBlock', () => {
 	it('inserts a block that lists the sample habits', () => {
 		const insertAtCursor = vi.fn();
 		insertStarterBlock({ insertAtCursor }, ['読書', '運動']);
-		expect(insertAtCursor).toHaveBeenCalledWith('```habit-heatmap\nhabits:\n  - 読書\n  - 運動\n```\n');
+		expect(insertAtCursor).toHaveBeenCalledWith('```habit-stamps\nhabits:\n  - 読書\n  - 運動\n```\n');
 	});
 });

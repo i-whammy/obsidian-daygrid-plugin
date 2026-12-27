@@ -1,4 +1,4 @@
-# Habit Heatmap
+# Habit Stamps
 
 An Obsidian plugin that shows the habits you record in daily notes as a heatmap. Each day is either done or not done.
 
@@ -22,7 +22,7 @@ wake: 06:40
 Run **Insert heatmap block** from the command palette, or write:
 
 ````markdown
-```habit-heatmap
+```habit-stamps
 view: month
 habits:
   - Reading
@@ -69,7 +69,7 @@ A habit is a name, or a map with these keys:
 
 ## Settings
 
-**Settings → Community plugins → Habit Heatmap**
+**Settings → Community plugins → Habit Stamps**
 
 - **Daily notes folder** and **Date format**: leave them empty to follow the **Daily notes** core plugin.
 - **First day of the week**

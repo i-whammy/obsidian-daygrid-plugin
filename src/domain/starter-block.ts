@@ -1,4 +1,4 @@
-export const BLOCK_LANGUAGE = 'habit-heatmap';
+export const BLOCK_LANGUAGE = 'habit-stamps';
 
 /** A block that works as it is, for people to edit. */
 export function starterBlock(habits: string[]): string {

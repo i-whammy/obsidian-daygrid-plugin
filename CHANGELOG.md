@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- **Renamed to Habit Stamps** (plugin ID `habit-stamps`), because the previous name and ID were already in use in the community directory.
+- **Breaking:** the code block is now `habit-stamps`. Change `habit-heatmap` to `habit-stamps` in your notes.
+- If you installed 0.1.0 by hand, delete its `habit-heatmap` plugin folder and set your settings again.
+
 ## 0.1.0
 
 Initial release.

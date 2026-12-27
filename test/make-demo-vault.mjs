@@ -63,13 +63,13 @@ const HABITS = `habits:
 
 const DASHBOARD = `今月の一覧です。マスを押すと、その日のノートが開きます。
 
-\`\`\`habit-heatmap
+\`\`\`habit-stamps
 view: month
 ${HABITS}\`\`\`
 
 ## 直近1年
 
-\`\`\`habit-heatmap
+\`\`\`habit-stamps
 ${HABITS}\`\`\`
 `;
 

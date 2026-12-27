@@ -1,10 +1,10 @@
 import { debounce, Keymap, MarkdownRenderChild } from 'obsidian';
-import type HabitHeatmapPlugin from '../main';
+import type HabitStampsPlugin from '../main';
 import { openDailyNote } from '../usecase/open-daily-note';
 import { showHeatmap, type ShowHeatmapResult } from '../usecase/show-heatmap';
 import { drawHeatmap, restoreScroll } from './heatmap-view';
 
-/** One `habit-heatmap` block in a note. Obsidian loads and unloads it, and it redraws when notes change. */
+/** One `habit-stamps` block in a note. Obsidian loads and unloads it, and it redraws when notes change. */
 export class HeatmapBlock extends MarkdownRenderChild {
 	private offset = 0;
 	private drawn = '';
@@ -13,13 +13,13 @@ export class HeatmapBlock extends MarkdownRenderChild {
 	constructor(
 		containerEl: HTMLElement,
 		private source: string,
-		private plugin: HabitHeatmapPlugin,
+		private plugin: HabitStampsPlugin,
 	) {
 		super(containerEl);
 	}
 
 	onload(): void {
-		this.containerEl.addClass('habit-heatmap');
+		this.containerEl.addClass('habit-stamps');
 		const { metadataCache, vault } = this.plugin.app;
 		const redraw = debounce(() => void this.show(), 200);
 		this.registerEvent(metadataCache.on('changed', redraw));
@@ -48,7 +48,7 @@ export class HeatmapBlock extends MarkdownRenderChild {
 	private draw(result: ShowHeatmapResult): void {
 		const { containerEl } = this;
 		const { messages } = this.plugin;
-		const scrolled = containerEl.querySelector('.habit-heatmap-scroll')?.scrollLeft;
+		const scrolled = containerEl.querySelector('.habit-stamps-scroll')?.scrollLeft;
 		containerEl.empty();
 		if (result.kind === 'heatmap') {
 			drawHeatmap(containerEl, result.heatmap, messages, (pages) => {
@@ -60,13 +60,13 @@ export class HeatmapBlock extends MarkdownRenderChild {
 		}
 		const text =
 			result.kind === 'invalid'
-				? `habit-heatmap: ${messages.problem(result.problem)}`
+				? `habit-stamps: ${messages.problem(result.problem)}`
 				: messages.noDailyNotes(result.location);
-		containerEl.createDiv({ cls: 'habit-heatmap-error', text });
+		containerEl.createDiv({ cls: 'habit-stamps-error', text });
 	}
 
 	private onClick(event: MouseEvent): void {
-		const path = (event.target as HTMLElement).closest<HTMLElement>('.habit-heatmap-cell')?.dataset.note;
+		const path = (event.target as HTMLElement).closest<HTMLElement>('.habit-stamps-cell')?.dataset.note;
 		void openDailyNote(this.plugin.drivers.vault, path ?? null, Boolean(Keymap.isModEvent(event)));
 	}
 }
