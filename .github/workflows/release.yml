@@ -35,13 +35,28 @@ jobs:
                   subject-path: |
                       main.js
                       styles.css
-            - name: Create a draft release
+            - name: Create a draft release, or add the files to a published one that lacks them
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              # Publishing a draft creates its tag, which starts this workflow again; then there is nothing left to do.
               run: |
-                  if gh release view "$VERSION" > /dev/null 2>&1; then
-                      echo "Release $VERSION already exists"
+                  if release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" 2> /dev/null)"; then
+                      # Only add files built from the code that the tag points to.
+                      git fetch --quiet --depth=1 origin "+refs/tags/$VERSION:refs/tags/$VERSION"
+                      git diff --exit-code --stat "$VERSION" HEAD -- src styles.css manifest.json package-lock.json esbuild.config.mjs
+                      id="$(jq -r .id <<< "$release")"
+                      for file in main.js manifest.json styles.css; do
+                          if jq -e --arg name "$file" 'any(.assets[]; .name == $name)' <<< "$release" > /dev/null; then
+                              echo "$file is already there"
+                          else
+                              curl --fail --silent --show-error --output /dev/null \
+                                  -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/octet-stream" \
+                                  --data-binary "@$file" \
+                                  "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$file"
+                              echo "$file added"
+                          fi
+                      done
+                  elif gh release view "$VERSION" > /dev/null 2>&1; then
+                      echo "A draft of $VERSION already exists"
                   else
                       gh release create "$VERSION" --title="$VERSION" --target "$GITHUB_SHA" --draft main.js manifest.json styles.css
                   fi
