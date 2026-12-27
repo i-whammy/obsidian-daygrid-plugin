@@ -134,9 +134,10 @@ xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
 
 ## 公開の手順
 
-1. GitHubの **Actions → Release Obsidian plugin → Run workflow** を押す。テストのあと、`manifest.json` の版で下書きのリリースができる
+1. GitHubの **Actions → Release Obsidian plugin → Run workflow** を押す。テストのあと、`manifest.json` の版で下書きのリリースができる。説明文には `CHANGELOG.md` のその版の節が入る（節がないと失敗する）
 2. **できた下書きを編集して**公開する（新しいリリースを別に作らない）。このときタグ（`v` は付けない）も付き、同じワークフローがもう一度動く。公開済みのリリースにファイルが足りなければ、ここで足される
 3. community.obsidian.mdにサインインして申請する（初回だけ、ユーザー本人が行う）
+   - 審査が途中で止まったら、コミュニティの管理画面の **... → Request review** でやり直せる。新しい版は要らない
 4. 2回目以降は `CHANGELOG.md` を書き、`npm version patch --no-git-tag-version` で版を上げてpushしてから、1と2を行う
 
 手元のPCからタグをpushしても、1と同じ下書きができます。Claudeのクラウド環境からはタグをpushできませんでした（HTTP 403）。
