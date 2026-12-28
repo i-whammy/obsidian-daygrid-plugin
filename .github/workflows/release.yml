@@ -1,7 +1,8 @@
 name: Release Obsidian plugin
 
-# A push to main with a version that has no release yet makes a draft release. Publishing it stays a manual step.
-# "Run workflow" in the Actions tab and a pushed tag that equals the version do the same.
+# A push to main with a version that has no release yet is tested and then PUBLISHED, with no further confirmation.
+# So get the owner's OK on the screenshots before a new version goes to main (see docs/HANDOFF.md).
+# "Run workflow" on main does the same. Other branches and tags never publish a new version.
 on:
     workflow_dispatch:
     push:
@@ -57,7 +58,7 @@ jobs:
                   subject-path: |
                       main.js
                       styles.css
-            - name: Create a draft release, or add the files to a published one that lacks them
+            - name: Publish the release, or add the files to a published one that lacks them
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
@@ -83,5 +84,6 @@ jobs:
                       # The release text is this version's section of CHANGELOG.md.
                       awk -v h="## $VERSION" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
                       grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
-                      gh release create "$VERSION" --title="$VERSION" --target "$GITHUB_SHA" --draft --notes-file "$RUNNER_TEMP/notes.md" main.js manifest.json styles.css
+                      # gh keeps the release a draft until all three files are uploaded, and deletes it if that fails.
+                      gh release create "$VERSION" --title="$VERSION" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md" main.js manifest.json styles.css
                   fi

@@ -13,7 +13,9 @@ if jq -e 'any(.[]; .draft == false)' <<< "$releases" > /dev/null; then
 		needed=false reason="$version is already published"
 	fi
 elif jq -e 'length > 0' <<< "$releases" > /dev/null; then
-	needed=false reason="A draft of $version already exists"
+	needed=false reason="A draft of $version already exists. Publish or delete it by hand"
+elif [ "$GITHUB_REF" != refs/heads/main ]; then
+	needed=false reason="$version has no release yet, but new versions are published only from main"
 else
 	needed=true reason="$version has no release yet"
 fi
