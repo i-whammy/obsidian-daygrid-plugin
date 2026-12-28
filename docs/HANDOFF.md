@@ -15,12 +15,12 @@
 
 ## 現状
 
-- 名前の変更: ユーザーの依頼（2026-12-28）で、名前を **Daygrid**、IDとコードブロック名を `daygrid` に変えた（0.3.0）。ブランチ `rename-to-daygrid` にあり、`main` には入れていない。先に「Daygridとして出す前に決めること」を読むこと
-- 公開中: **Habit Stamps 0.2.1**（ID `habit-stamps`）。コミュニティの審査は通過し、Obsidianから入れられる（`https://community.obsidian.md/plugins/habit-stamps`）
+- 名前の変更: ユーザーの依頼（2026-12-28）で、名前を **Daygrid**、IDとコードブロック名を `daygrid` に変えた（0.3.0から）。Daygridはまだ公開も申請もしていない
+- 旧版: **Habit Stamps 0.2.1**（ID `habit-stamps`）は、別のプラグインとして公開中（`https://community.obsidian.md/plugins/habit-stamps`）。リポジトリは `i-whammy/obsidian-habit-heatmap-plugin`
 - 動くもの: 月の一覧、1年の表示、条件付きの判定、ノートの変更の自動反映、日を押すとノートを開く、設定画面、日英の文言
 - テスト: 単体116件（Vitest）。E2E 12件を、Obsidian 1.16.2、1.6.7（最低対応版）、1.16.2のモバイル擬似表示で実行し、すべて通過
 - **未検証:** 実機のスマートフォン、WindowsとmacOS、数千件のノートがある保管庫での速さ
-- リポジトリ: `i-whammy/obsidian-habit-heatmap-plugin`（公開）。ユーザーは `obsidian-daygrid-plugin` にしたいと希望しているが、まだ変えていない（「Daygridとして出す前に決めること」と「公開でつまずいた点」を参照）
+- リポジトリ: `i-whammy/obsidian-daygrid-plugin`。旧版のリポジトリから履歴ごと移した。旧版の `main` にDaygridのコードを入れない（理由は「Daygridの申請」を参照）
 - 審査に残る指摘: 保管庫の全ファイルの一覧を読む、という1件。Daily notesを探すのに必要で、直す対象ではない
 
 ## 使い方の要点
@@ -83,14 +83,14 @@ habits:
 - **Streakwise**: 本文も読める。無料版は1ブロック1習慣。最低量の条件は有料版で、日本では販売対象外
 - **Heatmap Tracker**: コードブロックはDataviewが必要。BasesのビューならDataviewは不要
 
-## Daygridとして出す前に決めること
+## Daygridの申請
 
 IDは登録後に変えられないため、`daygrid` は公開中の `habit-stamps` とは別のプラグインになる。
 
-- **置き場所:** 新しいリポジトリ `obsidian-daygrid-plugin` を作るのがよい。フォーラムの報告（topic 114435、2026年5月）では、登録済みのリポジトリのIDを変えると審査が「IDの不一致」で失敗し、登録をアーカイブしても、同じリポジトリからの再申請は「An entry already exists for this repository」で拒否された。運営が登録を削除して解決している。今のリポジトリの改名でこれを避けられるかは分からない
-- **Habit Stampsの扱い:** 残すか、アーカイブするか。アーカイブすると一覧から外れ、新しく入れられなくなる
-- **このリポジトリの `main` に入れない:** 上の報告のとおり、公開中の `habit-stamps` の審査が失敗する見込みがある。0.3.0の下書きリリースも自動でできる
+- **リポジトリを分けた理由:** フォーラムの報告（topic 114435、2026年5月）では、登録済みのリポジトリのIDを変えると審査が「IDの不一致」で失敗し、登録をアーカイブしても、同じリポジトリからの再申請は「An entry already exists for this repository」で拒否された。運営が登録を削除して解決している。ユーザーが2026-12-28に、新しいリポジトリを作ると決定
 - **IDの空き:** 2026-12-28に `https://community.obsidian.md/plugins/daygrid` は404だった。審査中や予約済みのIDは、申請するまで分からない
+- **順番:** 0.3.0の下書きを公開してから、`https://community.obsidian.md` で申請する。どちらもユーザー本人が行う
+- **未決:** Habit Stampsを残すか、アーカイブするか。アーカイブすると一覧から外れ、新しく入れられなくなる
 
 ## 未決事項
 
