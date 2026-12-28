@@ -113,16 +113,26 @@ function setColor(el: HTMLElement, color: string): void {
 	el.style.setProperty('--daygrid-done', color);
 }
 
+/** How far the reader scrolled; undefined until `restoreScroll` has placed the heatmap. */
+export function scrollPosition(container: HTMLElement): number | undefined {
+	return container.querySelector('.daygrid-scroll.is-placed')?.scrollLeft;
+}
+
 /** Keeps the reader's scroll position; on the first draw, brings today into view. */
 export function restoreScroll(container: HTMLElement, scrolled: number | undefined): void {
-	window.requestAnimationFrame(() => {
-		for (const el of Array.from(container.querySelectorAll('.daygrid-scroll'))) {
-			if (scrolled !== undefined) {
-				el.scrollLeft = scrolled;
-				continue;
-			}
-			const cell = el.querySelector('.daygrid-cell.is-today');
-			if (cell) el.scrollLeft += cell.getBoundingClientRect().right + 8 - el.getBoundingClientRect().right;
-		}
-	});
+	for (const el of Array.from(container.querySelectorAll('.daygrid-scroll'))) {
+		// Obsidian may put the block on the page later, and until then nothing has a size to scroll by.
+		const observer = new ResizeObserver(() => {
+			if (el.clientWidth === 0) return;
+			observer.disconnect();
+			el.scrollLeft = scrolled ?? el.scrollLeft + distanceToToday(el);
+			el.addClass('is-placed');
+		});
+		observer.observe(el);
+	}
+}
+
+function distanceToToday(scroller: Element): number {
+	const cell = scroller.querySelector('.daygrid-cell.is-today');
+	return cell ? cell.getBoundingClientRect().right + 8 - scroller.getBoundingClientRect().right : 0;
 }

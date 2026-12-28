@@ -2,7 +2,7 @@ import { debounce, Keymap, MarkdownRenderChild } from 'obsidian';
 import type DaygridPlugin from '../main';
 import { openDailyNote } from '../usecase/open-daily-note';
 import { showHeatmap, type ShowHeatmapResult } from '../usecase/show-heatmap';
-import { drawHeatmap, restoreScroll } from './heatmap-view';
+import { drawHeatmap, restoreScroll, scrollPosition } from './heatmap-view';
 
 /** One `daygrid` block in a note. Obsidian loads and unloads it, and it redraws when notes change. */
 export class HeatmapBlock extends MarkdownRenderChild {
@@ -48,7 +48,7 @@ export class HeatmapBlock extends MarkdownRenderChild {
 	private draw(result: ShowHeatmapResult): void {
 		const { containerEl } = this;
 		const { messages } = this.plugin;
-		const scrolled = containerEl.querySelector('.daygrid-scroll')?.scrollLeft;
+		const scrolled = scrollPosition(containerEl);
 		containerEl.empty();
 		if (result.kind === 'heatmap') {
 			drawHeatmap(containerEl, result.heatmap, messages, (pages) => {

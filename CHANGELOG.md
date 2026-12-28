@@ -4,6 +4,7 @@
 
 - The heatmap is now as large as the text of your note, and it follows the font size you set in Obsidian. Scroll sideways to see the days that do not fit.
 - Removed the number of days done. The current streak stays in the year view.
+- Fixed: a heatmap sometimes opened at its oldest days instead of today.
 
 ## 0.3.0
 

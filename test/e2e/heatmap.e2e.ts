@@ -146,7 +146,8 @@ describe('daygrid', () => {
 	it('scrolls sideways, with today in view and the habit names in place', async () => {
 		await openPage(`view: month\n${HABITS}\n\`\`\`\n\n\`\`\`daygrid\nhabits: 読書`);
 		await $('.workspace-leaf.mod-active .daygrid-year').waitForExist();
-		await browser.pause(300);
+		await browser.pause(300); // Obsidian draws a new block again right after opening the page
+		await browser.waitUntil(async () => (await $$('.workspace-leaf.mod-active .is-placed').length) === 2);
 		const boxes = await browser.execute(() =>
 			Array.from(document.querySelectorAll('.workspace-leaf.mod-active .daygrid-scroll')).map((scroller) => {
 				const name = scroller.querySelector('tbody th');
@@ -163,6 +164,31 @@ describe('daygrid', () => {
 			}),
 		);
 		expect(boxes).toEqual(Array(2).fill({ scrolls: true, todayInView: true, nameInPlace: true }));
+	});
+
+	// Obsidian can draw a block before it puts the block on the page.
+	it('brings today into view when the block reaches the page late', async () => {
+		const { scrolled, hidden } = await browser.executeObsidian(async ({ app, obsidian }) => {
+			const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+			const page = createDiv();
+			page.setCssProps({ width: '300px', position: 'fixed' });
+			const component = new obsidian.Component();
+			component.load();
+			await obsidian.MarkdownRenderer.render(app, '```daygrid\nhabits: 読書\n```', page, '', component);
+			await wait(500);
+			document.body.append(page);
+			await wait(200);
+			const scroller = page.querySelector('.daygrid-scroll');
+			const result = {
+				scrolled: scroller?.scrollLeft ?? 0,
+				hidden: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
+			};
+			component.unload();
+			page.remove();
+			return result;
+		});
+		expect(hidden).toBeGreaterThan(500);
+		expect(scrolled).toBeGreaterThan(hidden - 20);
 	});
 
 	it('redraws when a task is ticked in the daily note', async () => {
