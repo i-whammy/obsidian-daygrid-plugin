@@ -1,4 +1,4 @@
-// Writes a small vault whose notes end today, so streaks and "today" can be tried and tested.
+// Writes a small vault whose notes end today, so "today" can be tried and tested.
 // Usage: node test/make-demo-vault.mjs <folder>
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

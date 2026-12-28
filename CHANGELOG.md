@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Removed the current streak from the year view.
+- Fixed: after you scrolled down a long note and back, a heatmap could show its oldest days.
+
 ## 0.3.1
 
 - The heatmap is now as large as the text of your note, and it follows the font size you set in Obsidian. Scroll sideways to see the days that do not fit.

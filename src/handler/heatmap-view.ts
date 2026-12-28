@@ -41,9 +41,7 @@ function periodLabel(period: Period, messages: Messages): string {
 function drawYear(container: HTMLElement, { days, weeks }: Heatmap, row: HabitRow, messages: Messages): void {
 	const section = container.createDiv({ cls: 'daygrid-habit' });
 	if (row.color) setColor(section, row.color);
-	const header = section.createDiv({ cls: 'daygrid-header' });
-	header.createSpan({ cls: 'daygrid-name', text: row.name });
-	header.createSpan({ cls: 'daygrid-stats', text: messages.streak(row.streak) });
+	section.createDiv({ cls: 'daygrid-name', text: row.name });
 
 	const grid = section.createDiv({ cls: 'daygrid-scroll' }).createDiv({ cls: 'daygrid-year' });
 	const weekdays = moment.weekdaysMin();
@@ -113,23 +111,24 @@ function setColor(el: HTMLElement, color: string): void {
 	el.style.setProperty('--daygrid-done', color);
 }
 
-/** How far the reader scrolled; undefined until `restoreScroll` has placed the heatmap. */
-export function scrollPosition(container: HTMLElement): number | undefined {
-	return container.querySelector('.daygrid-scroll.is-placed')?.scrollLeft;
-}
-
-/** Keeps the reader's scroll position; on the first draw, brings today into view. */
-export function restoreScroll(container: HTMLElement, scrolled: number | undefined): void {
-	for (const el of Array.from(container.querySelectorAll('.daygrid-scroll'))) {
-		// Obsidian may put the block on the page later, and until then nothing has a size to scroll by.
-		const observer = new ResizeObserver(() => {
-			if (el.clientWidth === 0) return;
-			observer.disconnect();
-			el.scrollLeft = scrolled ?? el.scrollLeft + distanceToToday(el);
-			el.addClass('is-placed');
+/**
+ * Brings today into view until the reader scrolls, and then keeps to where they scrolled.
+ * `positions` holds one place per grid, and outlives the redraws.
+ */
+export function keepScroll(container: HTMLElement, positions: number[]): void {
+	Array.from(container.querySelectorAll('.daygrid-scroll')).forEach((el, index) => {
+		// Obsidian draws a block before it puts it on the page, and takes it off while it is far out of view.
+		// Off the page nothing has a size to scroll by, and the browser forgets how far it was scrolled.
+		let onPage = false;
+		new ResizeObserver(() => {
+			const wasOnPage = onPage;
+			onPage = el.clientWidth > 0;
+			if (onPage && !wasOnPage) el.scrollLeft = positions[index] ?? el.scrollLeft + distanceToToday(el);
+		}).observe(el);
+		el.addEventListener('scroll', () => {
+			if (onPage) positions[index] = el.scrollLeft;
 		});
-		observer.observe(el);
-	}
+	});
 }
 
 function distanceToToday(scroller: Element): number {

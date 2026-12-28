@@ -1,7 +1,7 @@
 import type { BlockConfig } from './block-config';
 import type { DailyNotes } from './daily-note';
 import { addDays, addMonths, addYears, daysBetween, monthRange, weekday, type IsoDate } from './date';
-import { judgeDay, type Habit, type Status } from './habit';
+import { judgeDay, type Status } from './habit';
 
 /** Everything there is to draw, with no trace of how it is drawn. */
 export interface Heatmap {
@@ -40,7 +40,6 @@ export interface HabitRow {
 	color?: string;
 	/** One per day, in the order of `days`. */
 	statuses: Status[];
-	streak: number;
 }
 
 export interface HeatmapInput {
@@ -69,7 +68,11 @@ export function buildHeatmap({ config, notes, today, offset, weekStart }: Heatma
 		color: config.color,
 		days,
 		weeks: config.view === 'year' ? toWeeks(days, weekStart) : [],
-		rows: config.habits.map((habit) => evaluateHabit(habit, notes, days, today)),
+		rows: config.habits.map((habit) => ({
+			name: habit.name,
+			color: habit.color,
+			statuses: days.map((day) => judgeDay(habit, notes.get(day.date))),
+		})),
 	};
 }
 
@@ -108,19 +111,4 @@ function toWeeks(days: Day[], weekStart: number): Week[] {
 		weeks.push({ days: week, monthLabel: labelled ? Number(first.slice(5, 7)) - 1 : null });
 	}
 	return weeks;
-}
-
-function evaluateHabit(habit: Habit, notes: DailyNotes, days: Day[], today: IsoDate): HabitRow {
-	const isDone = (date: IsoDate) => judgeDay(habit, notes.get(date)) === 'done';
-
-	// Today still counts as open: an unfinished today does not break yesterday's streak.
-	let streak = 0;
-	for (let date = isDone(today) ? today : addDays(today, -1); isDone(date); date = addDays(date, -1)) streak++;
-
-	return {
-		name: habit.name,
-		color: habit.color,
-		statuses: days.map((day) => judgeDay(habit, notes.get(day.date))),
-		streak,
-	};
 }

@@ -66,22 +66,12 @@ describe('buildHeatmap', () => {
 			expect(week.days.some((index) => index !== null && days[index]?.date.endsWith('-01'))).toBe(true);
 		}
 	});
-});
 
-describe('the statuses and the streak', () => {
-	const rowOf = (entries: Record<string, boolean>, today: string) => build({ notes: notesOf(entries), today }).rows[0];
-
-	it('judges the days in the range and counts the streak beyond it', () => {
-		const row = rowOf({ '2026-11-29': true, '2026-11-30': true, '2026-12-01': true, '2026-12-02': true }, '2026-12-02');
-		expect(row?.streak).toBe(4);
-		expect(row?.statuses.slice(0, 3)).toEqual(['done', 'done', 'none']);
-	});
-	it('keeps the streak while today is still open', () => {
-		expect(rowOf({ '2026-12-25': true, '2026-12-26': true, '2026-12-27': false }, '2026-12-27')?.streak).toBe(2);
-	});
-	it('ends the streak after a day without a record', () => {
-		const entries = { '2026-12-24': true, '2026-12-26': true };
-		expect(rowOf(entries, '2026-12-27')?.streak).toBe(1);
-		expect(rowOf(entries, '2026-12-28')?.streak).toBe(0);
+	it('judges every day in the range, in order', () => {
+		const { rows } = build({ notes: notesOf({ '2026-11-30': true, '2026-12-01': true, '2026-12-02': false }) });
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({ name: '読書' });
+		expect(rows[0]?.statuses).toHaveLength(31);
+		expect(rows[0]?.statuses.slice(0, 3)).toEqual(['done', 'missed', 'none']);
 	});
 });

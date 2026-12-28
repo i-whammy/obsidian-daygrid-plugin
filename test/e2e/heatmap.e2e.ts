@@ -115,9 +115,10 @@ describe('daygrid', () => {
 		await expect($$('.daygrid-month tbody tr:first-child [data-date]')).toBeElementsArrayOfSize(28);
 	});
 
-	it('draws a year grid per habit with the current streak', async () => {
+	it('draws a year grid per habit, with only the name over it', async () => {
 		await openPage('habits: 読書');
-		await expect($('.daygrid-stats')).toHaveText(/(連続 5日|5 day streak)/);
+		await expect($('.daygrid-habit > .daygrid-name')).toHaveText('読書');
+		await expect($$('.daygrid-habit > *')).toBeElementsArrayOfSize(2);
 		const days = await $$('.daygrid-year [data-date]').length;
 		expect(days === 365 || days === 366).toBe(true);
 	});
@@ -146,49 +147,65 @@ describe('daygrid', () => {
 	it('scrolls sideways, with today in view and the habit names in place', async () => {
 		await openPage(`view: month\n${HABITS}\n\`\`\`\n\n\`\`\`daygrid\nhabits: 読書`);
 		await $('.workspace-leaf.mod-active .daygrid-year').waitForExist();
-		await browser.pause(300); // Obsidian draws a new block again right after opening the page
-		await browser.waitUntil(async () => (await $$('.workspace-leaf.mod-active .is-placed').length) === 2);
-		const boxes = await browser.execute(() =>
-			Array.from(document.querySelectorAll('.workspace-leaf.mod-active .daygrid-scroll')).map((scroller) => {
-				const name = scroller.querySelector('tbody th');
-				const box = scroller.getBoundingClientRect();
-				const cell = scroller.querySelector('.is-today.daygrid-cell')?.getBoundingClientRect();
-				const left = name?.getBoundingClientRect().right ?? box.left;
-				const todayInView = cell !== undefined && cell.left >= left - 1 && cell.right <= box.right + 1;
-				scroller.scrollLeft = scroller.scrollWidth;
-				return {
-					scrolls: scroller.scrollLeft > 0,
-					todayInView,
-					nameInPlace: !name || Math.abs(name.getBoundingClientRect().left - box.left) <= 1,
-				};
-			}),
-		);
-		expect(boxes).toEqual(Array(2).fill({ scrolls: true, todayInView: true, nameInPlace: true }));
+		const measure = () =>
+			browser.execute(() =>
+				Array.from(document.querySelectorAll('.workspace-leaf.mod-active .daygrid-scroll')).map((scroller) => {
+					const box = scroller.getBoundingClientRect();
+					const name = scroller.querySelector('tbody th')?.getBoundingClientRect();
+					const cell = scroller.querySelector('.is-today.daygrid-cell')?.getBoundingClientRect();
+					return {
+						scrolls: scroller.scrollWidth > scroller.clientWidth,
+						todayInView:
+							cell !== undefined && cell.left >= (name?.right ?? box.left) - 1 && cell.right <= box.right + 1,
+						nameInPlace: !name || Math.abs(name.left - box.left) <= 1,
+					};
+				}),
+			);
+		const expected = Array(2).fill({ scrolls: true, todayInView: true, nameInPlace: true });
+		await browser.waitUntil(async () => isDeepStrictEqual(await measure(), expected)).catch(() => undefined);
+		expect(await measure()).toEqual(expected);
 	});
 
-	// Obsidian can draw a block before it puts the block on the page.
-	it('brings today into view when the block reaches the page late', async () => {
-		const { scrolled, hidden } = await browser.executeObsidian(async ({ app, obsidian }) => {
-			const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+	// Obsidian draws a block before it puts it on the page, and takes it off while it is far out of view.
+	it('keeps its place when Obsidian puts the block on the page late or again', async () => {
+		const places = await browser.executeObsidian(async ({ app, obsidian }) => {
 			const page = createDiv();
 			page.setCssProps({ width: '300px', position: 'fixed' });
 			const component = new obsidian.Component();
 			component.load();
-			await obsidian.MarkdownRenderer.render(app, '```daygrid\nhabits: 読書\n```', page, '', component);
-			await wait(500);
-			document.body.append(page);
-			await wait(200);
-			const scroller = page.querySelector('.daygrid-scroll');
-			const result = {
-				scrolled: scroller?.scrollLeft ?? 0,
-				hidden: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
+			const scroller = () => page.querySelector('.daygrid-scroll');
+			/** Waits until the heatmap is scrolled to `expected`, or gives up and says where it is. */
+			const settle = async (expected: () => number) => {
+				for (let tries = 0; tries < 100; tries++) {
+					await new Promise((resolve) => window.setTimeout(resolve, 30));
+					if (Math.abs((scroller()?.scrollLeft ?? -1) - expected()) < 20) break;
+				}
+				return [Math.round(scroller()?.scrollLeft ?? -1), Math.round(expected())];
 			};
+			const end = () => (scroller()?.scrollWidth ?? 0) - (scroller()?.clientWidth ?? 0) || Infinity;
+
+			await obsidian.MarkdownRenderer.render(app, '```daygrid\nhabits: 読書\n```', page, '', component);
+			await new Promise((resolve) => window.setTimeout(resolve, 500));
+			document.body.append(page);
+			const late = await settle(end);
+			page.remove();
+			await new Promise((resolve) => window.setTimeout(resolve, 100));
+			document.body.append(page);
+			const again = await settle(end);
+			scroller()?.scrollTo({ left: 100 });
+			await new Promise((resolve) => window.setTimeout(resolve, 100));
+			page.remove();
+			await new Promise((resolve) => window.setTimeout(resolve, 100));
+			document.body.append(page);
+			const scrolled = await settle(() => 100);
 			component.unload();
 			page.remove();
-			return result;
+			return { late, again, scrolled };
 		});
-		expect(hidden).toBeGreaterThan(500);
-		expect(scrolled).toBeGreaterThan(hidden - 20);
+		for (const [actual, wanted] of Object.values(places)) {
+			expect(wanted).toBeGreaterThan(99);
+			expect(Math.abs((actual ?? 0) - (wanted ?? 0))).toBeLessThan(20);
+		}
 	});
 
 	it('redraws when a task is ticked in the daily note', async () => {
@@ -293,7 +310,7 @@ describe('daygrid', () => {
 			}
 		});
 		await expect($('.markdown-reading-view .daygrid-year .daygrid-cell')).toExist();
-		await expect($('.markdown-reading-view .daygrid-header .daygrid-stats')).toHaveText('連続 5日');
+		await expect($('.markdown-reading-view').$('.daygrid-period=直近1年')).toExist();
 		await browser.pause(500);
 		const kind = (await obsidianPage.getPlatform()).isMobile ? 'mobile' : 'desktop';
 		await browser.saveScreenshot(`test/output/${kind}-${browser.getObsidianVersion()}.png`);
