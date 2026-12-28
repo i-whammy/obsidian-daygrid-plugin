@@ -116,17 +116,27 @@ function setColor(el: HTMLElement, color: string): void {
  * `positions` holds one place per grid, and outlives the redraws.
  */
 export function keepScroll(container: HTMLElement, positions: number[]): void {
-	Array.from(container.querySelectorAll('.daygrid-scroll')).forEach((el, index) => {
+	Array.from(container.querySelectorAll<HTMLElement>('.daygrid-scroll')).forEach((el, index) => {
+		const place = () => {
+			if (el.clientWidth > 0) el.scrollLeft = positions[index] ?? el.scrollLeft + distanceToToday(el);
+		};
 		// Obsidian draws a block before it puts it on the page, and takes it off while it is far out of view.
 		// Off the page nothing has a size to scroll by, and the browser forgets how far it was scrolled.
 		let onPage = false;
 		new ResizeObserver(() => {
 			const wasOnPage = onPage;
 			onPage = el.clientWidth > 0;
-			if (onPage && !wasOnPage) el.scrollLeft = positions[index] ?? el.scrollLeft + distanceToToday(el);
+			if (onPage && !wasOnPage) place();
 		}).observe(el);
+		// The size looks unchanged when the block leaves and comes back before the screen is drawn again.
+		el.onNodeInserted(place);
 		el.addEventListener('scroll', () => {
-			if (onPage) positions[index] = el.scrollLeft;
+			// The grid of a block that has just come back stands at its start until `place` is called, and that is
+			// not where the reader scrolled. onNodeInserted calls it through an animation: before this frame is
+			// drawn, or while the animation still runs, in a later one.
+			el.win.requestAnimationFrame(() => {
+				if (onPage && el.clientWidth > 0 && el.getAnimations().length === 0) positions[index] = el.scrollLeft;
+			});
 		});
 	});
 }

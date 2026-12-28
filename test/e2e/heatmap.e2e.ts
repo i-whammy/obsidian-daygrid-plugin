@@ -169,42 +169,64 @@ describe('daygrid', () => {
 	// Obsidian draws a block before it puts it on the page, and takes it off while it is far out of view.
 	it('keeps its place when Obsidian puts the block on the page late or again', async () => {
 		const places = await browser.executeObsidian(async ({ app, obsidian }) => {
+			const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+			const frames = async (count: number) => {
+				for (let i = 0; i < count; i++) await new Promise((resolve) => window.requestAnimationFrame(resolve));
+			};
 			const page = createDiv();
 			page.setCssProps({ width: '300px', position: 'fixed' });
 			const component = new obsidian.Component();
 			component.load();
-			const scroller = () => page.querySelector('.daygrid-scroll');
-			/** Waits until the heatmap is scrolled to `expected`, or gives up and says where it is. */
-			const settle = async (expected: () => number) => {
-				for (let tries = 0; tries < 100; tries++) {
-					await new Promise((resolve) => window.setTimeout(resolve, 30));
-					if (Math.abs((scroller()?.scrollLeft ?? -1) - expected()) < 20) break;
-				}
-				return [Math.round(scroller()?.scrollLeft ?? -1), Math.round(expected())];
-			};
-			const end = () => (scroller()?.scrollWidth ?? 0) - (scroller()?.clientWidth ?? 0) || Infinity;
-
 			await obsidian.MarkdownRenderer.render(app, '```daygrid\nhabits: 読書\n```', page, '', component);
-			await new Promise((resolve) => window.setTimeout(resolve, 500));
+			while (!page.querySelector('.daygrid-scroll')) await wait(30);
+			const scroller = page.querySelector('.daygrid-scroll')!;
+
+			const seen: Record<string, [actual: number, wanted: number]> = {};
+			/** Waits for the heatmap to scroll to `wanted`, and checks that it stays there. */
+			const check = async (name: string, wanted: number) => {
+				for (let tries = 0; tries < 100 && Math.abs(scroller.scrollLeft - wanted) > 20; tries++) await wait(30);
+				await frames(4);
+				seen[name] = [Math.round(scroller.scrollLeft), Math.round(wanted)];
+			};
+			const leaveAndReturn = async (pause?: () => Promise<unknown>) => {
+				page.remove();
+				await pause?.();
+				document.body.append(page);
+			};
+
+			await wait(300);
 			document.body.append(page);
-			const late = await settle(end);
-			page.remove();
-			await new Promise((resolve) => window.setTimeout(resolve, 100));
-			document.body.append(page);
-			const again = await settle(end);
-			scroller()?.scrollTo({ left: 100 });
-			await new Promise((resolve) => window.setTimeout(resolve, 100));
-			page.remove();
-			await new Promise((resolve) => window.setTimeout(resolve, 100));
-			document.body.append(page);
-			const scrolled = await settle(() => 100);
+			const end = scroller.scrollWidth - scroller.clientWidth;
+			await check('late', end);
+			await leaveAndReturn(() => wait(100));
+			await check('again', end);
+			await leaveAndReturn(() => frames(1));
+			await check('again after one frame', end);
+			await leaveAndReturn();
+			await check('again at once', end);
+			page.hide();
+			await frames(2);
+			page.show();
+			await check('hidden and shown', end);
+
+			// The reader's last scroll is lost when the block leaves in the same moment, but not the place before it.
+			scroller.scrollTo({ left: 300 });
+			await leaveAndReturn();
+			await check('again while scrolling', end);
+
+			scroller.scrollTo({ left: 200 });
+			await frames(3);
+			await leaveAndReturn(() => wait(100));
+			await check('scrolled, again', 200);
+			await leaveAndReturn();
+			await check('scrolled, again at once', 200);
 			component.unload();
 			page.remove();
-			return { late, again, scrolled };
+			return seen;
 		});
-		for (const [actual, wanted] of Object.values(places)) {
+		for (const [name, [actual, wanted]] of Object.entries(places)) {
 			expect(wanted).toBeGreaterThan(99);
-			expect(Math.abs((actual ?? 0) - (wanted ?? 0))).toBeLessThan(20);
+			expect({ name, near: Math.abs(actual - wanted) <= 20, actual }).toEqual({ name, near: true, actual });
 		}
 	});
 

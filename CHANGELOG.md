@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- Fixed: a heatmap could still jump to its oldest days when Obsidian took its block off the page and put it back at once, or while you were scrolling sideways.
+
 ## 0.3.2
 
 - Removed the current streak from the year view.
