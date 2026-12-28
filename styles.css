@@ -1,9 +1,9 @@
 .daygrid {
 	--daygrid-done: var(--interactive-accent);
 	--daygrid-empty: var(--background-modifier-border);
-	--daygrid-size: 11px;
-	--daygrid-gap: 2px;
-	font-size: var(--font-ui-smaller);
+	/* No font size here: the text is as large as the note's, and the cells follow it through em. */
+	--daygrid-size: 1em;
+	--daygrid-gap: 0.2em;
 }
 
 .daygrid-error {
@@ -49,7 +49,7 @@
 	width: var(--daygrid-size);
 	height: var(--daygrid-size);
 	box-sizing: border-box;
-	border-radius: 2px;
+	border-radius: 0.15em;
 }
 
 .daygrid-cell[data-status] {
@@ -88,27 +88,24 @@
 
 .daygrid-weekdays {
 	width: auto;
-	margin-inline-end: 2px;
 	color: var(--text-faint);
 }
 
 .daygrid-weekdays > div {
 	height: var(--daygrid-size);
-	font-size: 9px;
 	line-height: var(--daygrid-size);
 }
 
 .daygrid-week > .daygrid-month-label {
-	height: 14px;
+	height: 1.4em;
 	color: var(--text-faint);
-	font-size: 10px;
-	line-height: 14px;
+	line-height: 1.4;
 	white-space: nowrap;
 }
 
 /* Month: a row per habit */
 .daygrid .daygrid-month {
-	--daygrid-size: 12px;
+	--daygrid-size: 1.25em;
 	width: max-content;
 	margin: 0;
 	border-collapse: collapse;
@@ -119,14 +116,14 @@
 	padding: 2px 1px;
 	border: none;
 	background: none;
-	font-size: var(--font-ui-smaller);
+	font-size: inherit;
 	text-align: center;
 	vertical-align: middle;
 }
 
 .daygrid .daygrid-month thead th {
 	color: var(--text-faint);
-	font-size: 9px;
+	font-variant-numeric: tabular-nums;
 	font-weight: normal;
 	line-height: 1.2;
 }
@@ -141,7 +138,7 @@
 	position: sticky;
 	inset-inline-start: 0;
 	z-index: 1;
-	max-width: 12em;
+	max-width: min(12em, 40vw);
 	padding-inline-end: var(--size-4-2);
 	background: var(--background-primary);
 	overflow: hidden;
@@ -150,6 +147,7 @@
 	white-space: nowrap;
 }
 
-.daygrid .daygrid-month td.daygrid-stats {
-	padding-inline-start: var(--size-4-2);
+/* A header can be wider than its cells. */
+.daygrid-month .daygrid-cell {
+	margin-inline: auto;
 }

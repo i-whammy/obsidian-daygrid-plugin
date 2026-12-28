@@ -43,10 +43,7 @@ function drawYear(container: HTMLElement, { days, weeks }: Heatmap, row: HabitRo
 	if (row.color) setColor(section, row.color);
 	const header = section.createDiv({ cls: 'daygrid-header' });
 	header.createSpan({ cls: 'daygrid-name', text: row.name });
-	header.createSpan({
-		cls: 'daygrid-stats',
-		text: `${messages.doneDays(row.doneDays)} · ${messages.streak(row.streak)}`,
-	});
+	header.createSpan({ cls: 'daygrid-stats', text: messages.streak(row.streak) });
 
 	const grid = section.createDiv({ cls: 'daygrid-scroll' }).createDiv({ cls: 'daygrid-year' });
 	const weekdays = moment.weekdaysMin();
@@ -83,7 +80,6 @@ function drawMonth(container: HTMLElement, { days, rows }: Heatmap, messages: Me
 		th.createDiv({ text: weekdays[day.weekday] });
 		th.createDiv({ text: String(Number(day.date.slice(8))) });
 	}
-	head.createEl('th');
 
 	const body = table.createTBody();
 	for (const row of rows) {
@@ -91,7 +87,6 @@ function drawMonth(container: HTMLElement, { days, rows }: Heatmap, messages: Me
 		if (row.color) setColor(tr, row.color);
 		tr.createEl('th', { cls: 'daygrid-name', text: row.name });
 		days.forEach((_, index) => drawCell(tr.insertCell(), days, row, index, messages));
-		tr.createEl('td', { cls: 'daygrid-stats', text: messages.doneDays(row.doneDays) });
 	}
 }
 

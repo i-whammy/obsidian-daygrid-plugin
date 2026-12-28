@@ -40,7 +40,6 @@ export interface HabitRow {
 	color?: string;
 	/** One per day, in the order of `days`. */
 	statuses: Status[];
-	doneDays: number;
 	streak: number;
 }
 
@@ -112,7 +111,6 @@ function toWeeks(days: Day[], weekStart: number): Week[] {
 }
 
 function evaluateHabit(habit: Habit, notes: DailyNotes, days: Day[], today: IsoDate): HabitRow {
-	const statuses = days.map((day) => judgeDay(habit, notes.get(day.date)));
 	const isDone = (date: IsoDate) => judgeDay(habit, notes.get(date)) === 'done';
 
 	// Today still counts as open: an unfinished today does not break yesterday's streak.
@@ -122,8 +120,7 @@ function evaluateHabit(habit: Habit, notes: DailyNotes, days: Day[], today: IsoD
 	return {
 		name: habit.name,
 		color: habit.color,
-		statuses,
-		doneDays: statuses.filter((status, index) => status === 'done' && days[index]?.when !== 'future').length,
+		statuses: days.map((day) => judgeDay(habit, notes.get(day.date))),
 		streak,
 	};
 }

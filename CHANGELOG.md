@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The heatmap is now as large as the text of your note, and it follows the font size you set in Obsidian. Scroll sideways to see the days that do not fit.
+- Removed the number of days done. The current streak stays in the year view.
+
 ## 0.3.0
 
 - **Renamed to Daygrid** (plugin ID `daygrid`). It was called Habit Stamps (`habit-stamps`) up to 0.2.1.

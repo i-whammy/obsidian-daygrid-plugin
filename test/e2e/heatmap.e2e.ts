@@ -122,6 +122,49 @@ describe('daygrid', () => {
 		expect(days === 365 || days === 366).toBe(true);
 	});
 
+	it('is as large as the text of the note, whatever size the reader chose', async () => {
+		await openPage(`view: month\n${HABITS}\n\`\`\`\n\n\`\`\`daygrid\nhabits: 読書`);
+		await $('.workspace-leaf.mod-active .daygrid-year').waitForExist();
+		const measure = (chosen: string) =>
+			browser.execute((size) => {
+				// Obsidian sets the same variable when the font size in the settings changes.
+				document.body.style.setProperty('--font-text-size', size);
+				const page = document.querySelector('.workspace-leaf.mod-active .view-content');
+				const all = (selector: string) => Array.from(page?.querySelectorAll<HTMLElement>(selector) ?? []);
+				const texts = all('.daygrid *').filter((el) => el.children.length === 0 && el.textContent && !el.closest('button'));
+				return {
+					text: [...new Set(texts.map((el) => getComputedStyle(el).fontSize))],
+					yearCell: all('.daygrid-year .daygrid-cell')[0]?.offsetWidth,
+					monthCell: all('.daygrid-month .daygrid-cell')[0]?.offsetWidth,
+				};
+			}, chosen);
+		expect(await measure('16px')).toEqual({ text: ['16px'], yearCell: 16, monthCell: 20 });
+		expect(await measure('24px')).toEqual({ text: ['24px'], yearCell: 24, monthCell: 30 });
+		await browser.execute(() => document.body.style.removeProperty('--font-text-size'));
+	});
+
+	it('scrolls sideways, with today in view and the habit names in place', async () => {
+		await openPage(`view: month\n${HABITS}\n\`\`\`\n\n\`\`\`daygrid\nhabits: 読書`);
+		await $('.workspace-leaf.mod-active .daygrid-year').waitForExist();
+		await browser.pause(300);
+		const boxes = await browser.execute(() =>
+			Array.from(document.querySelectorAll('.workspace-leaf.mod-active .daygrid-scroll')).map((scroller) => {
+				const name = scroller.querySelector('tbody th');
+				const box = scroller.getBoundingClientRect();
+				const cell = scroller.querySelector('.is-today.daygrid-cell')?.getBoundingClientRect();
+				const left = name?.getBoundingClientRect().right ?? box.left;
+				const todayInView = cell !== undefined && cell.left >= left - 1 && cell.right <= box.right + 1;
+				scroller.scrollLeft = scroller.scrollWidth;
+				return {
+					scrolls: scroller.scrollLeft > 0,
+					todayInView,
+					nameInPlace: !name || Math.abs(name.getBoundingClientRect().left - box.left) <= 1,
+				};
+			}),
+		);
+		expect(boxes).toEqual(Array(2).fill({ scrolls: true, todayInView: true, nameInPlace: true }));
+	});
+
 	it('redraws when a task is ticked in the daily note', async () => {
 		const date = await today();
 		await openPage('view: month\nhabits:\n  - 読書\n  - 禁酒');
@@ -224,7 +267,7 @@ describe('daygrid', () => {
 			}
 		});
 		await expect($('.markdown-reading-view .daygrid-year .daygrid-cell')).toExist();
-		await expect($('.markdown-reading-view .daygrid-header .daygrid-stats')).toHaveText(/^実施 \d+日 · 連続 5日$/);
+		await expect($('.markdown-reading-view .daygrid-header .daygrid-stats')).toHaveText('連続 5日');
 		await browser.pause(500);
 		const kind = (await obsidianPage.getPlatform()).isMobile ? 'mobile' : 'desktop';
 		await browser.saveScreenshot(`test/output/${kind}-${browser.getObsidianVersion()}.png`);

@@ -1,6 +1,6 @@
 {
 	"name": "daygrid",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"private": true,
 	"description": "Obsidian plugin: habits in daily notes as a two-state heatmap",
 	"main": "main.js",

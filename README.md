@@ -36,7 +36,7 @@ habits:
 ```
 ````
 
-Click a day to open its daily note.
+Click a day to open its daily note. The heatmap is as large as the text of your note; scroll sideways to see the days that do not fit.
 
 ### Block options
 

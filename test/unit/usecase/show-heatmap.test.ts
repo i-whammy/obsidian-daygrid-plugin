@@ -20,9 +20,9 @@ describe('showHeatmap', () => {
 			request('view: month\nhabits:\n  - 読書\n  - name: 8,000歩\n    property: 歩数\n    min: 8000'),
 		);
 		if (result.kind !== 'heatmap') throw new Error(result.kind);
-		expect(result.heatmap.rows.map(({ name, doneDays, streak }) => [name, doneDays, streak])).toEqual([
-			['読書', 2, 2],
-			['8,000歩', 1, 1],
+		expect(result.heatmap.rows.map(({ name, streak }) => [name, streak])).toEqual([
+			['読書', 2],
+			['8,000歩', 1],
 		]);
 	});
 

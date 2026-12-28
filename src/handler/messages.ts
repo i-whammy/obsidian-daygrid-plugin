@@ -5,7 +5,6 @@ import type { Status } from '../domain/habit';
 /** Every word the plugin shows, per language. */
 export interface Messages {
 	status: Record<Status, string>;
-	doneDays(count: number): string;
 	streak(count: number): string;
 	last12Months: string;
 	previous: string;
@@ -21,7 +20,6 @@ export interface Messages {
 
 const ja: Messages = {
 	status: { done: '実施', missed: '未実施', none: '記録なし' },
-	doneDays: (count) => `実施 ${count}日`,
 	streak: (count) => `連続 ${count}日`,
 	last12Months: '直近1年',
 	previous: '前へ',
@@ -67,7 +65,6 @@ const ja: Messages = {
 
 const en: Messages = {
 	status: { done: 'Done', missed: 'Not done', none: 'No record' },
-	doneDays: (count) => `${count} days done`,
 	streak: (count) => `${count} day streak`,
 	last12Months: 'Last 12 months',
 	previous: 'Previous',
