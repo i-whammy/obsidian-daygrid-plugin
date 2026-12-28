@@ -21,14 +21,14 @@ function drawNavigation(
 	messages: Messages,
 	movePage: (pages: number) => void,
 ): void {
-	const nav = container.createDiv({ cls: 'habit-stamps-nav' });
+	const nav = container.createDiv({ cls: 'daygrid-nav' });
 	const button = (icon: string, label: string, pages: number) => {
 		const el = nav.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': label } });
 		setIcon(el, icon);
 		el.addEventListener('click', () => movePage(pages));
 	};
 	button('chevron-left', messages.previous, -1);
-	nav.createSpan({ cls: 'habit-stamps-period', text: periodLabel(period, messages) });
+	nav.createSpan({ cls: 'daygrid-period', text: periodLabel(period, messages) });
 	button('chevron-right', messages.next, 1);
 }
 
@@ -39,31 +39,31 @@ function periodLabel(period: Period, messages: Messages): string {
 
 /** One GitHub-style grid for one habit: a column per week, a row per weekday. */
 function drawYear(container: HTMLElement, { days, weeks }: Heatmap, row: HabitRow, messages: Messages): void {
-	const section = container.createDiv({ cls: 'habit-stamps-habit' });
+	const section = container.createDiv({ cls: 'daygrid-habit' });
 	if (row.color) setColor(section, row.color);
-	const header = section.createDiv({ cls: 'habit-stamps-header' });
-	header.createSpan({ cls: 'habit-stamps-name', text: row.name });
+	const header = section.createDiv({ cls: 'daygrid-header' });
+	header.createSpan({ cls: 'daygrid-name', text: row.name });
 	header.createSpan({
-		cls: 'habit-stamps-stats',
+		cls: 'daygrid-stats',
 		text: `${messages.doneDays(row.doneDays)} · ${messages.streak(row.streak)}`,
 	});
 
-	const grid = section.createDiv({ cls: 'habit-stamps-scroll' }).createDiv({ cls: 'habit-stamps-year' });
+	const grid = section.createDiv({ cls: 'daygrid-scroll' }).createDiv({ cls: 'daygrid-year' });
 	const weekdays = moment.weekdaysMin();
 	const months = moment.monthsShort();
 
 	// The second week is always whole, so it tells which weekday each row is.
-	const labels = grid.createDiv({ cls: 'habit-stamps-week habit-stamps-weekdays' });
-	labels.createDiv({ cls: 'habit-stamps-month-label' });
+	const labels = grid.createDiv({ cls: 'daygrid-week daygrid-weekdays' });
+	labels.createDiv({ cls: 'daygrid-month-label' });
 	weeks[1]?.days.forEach((index, position) => {
 		const day = index === null ? undefined : days[index];
 		labels.createDiv({ text: day && position % 2 === 1 ? weekdays[day.weekday] : '' });
 	});
 
 	for (const week of weeks) {
-		const column = grid.createDiv({ cls: 'habit-stamps-week' });
+		const column = grid.createDiv({ cls: 'daygrid-week' });
 		column.createDiv({
-			cls: 'habit-stamps-month-label',
+			cls: 'daygrid-month-label',
 			text: week.monthLabel === null ? '' : months[week.monthLabel],
 		});
 		for (const index of week.days) drawCell(column, days, row, index, messages);
@@ -74,8 +74,8 @@ function drawYear(container: HTMLElement, { days, weeks }: Heatmap, row: HabitRo
 function drawMonth(container: HTMLElement, { days, rows }: Heatmap, messages: Messages): void {
 	const weekdays = moment.weekdaysMin();
 	const table = container
-		.createDiv({ cls: 'habit-stamps-scroll' })
-		.createEl('table', { cls: 'habit-stamps-month' });
+		.createDiv({ cls: 'daygrid-scroll' })
+		.createEl('table', { cls: 'daygrid-month' });
 	const head = table.createTHead().insertRow();
 	head.createEl('th');
 	for (const day of days) {
@@ -89,14 +89,14 @@ function drawMonth(container: HTMLElement, { days, rows }: Heatmap, messages: Me
 	for (const row of rows) {
 		const tr = body.insertRow();
 		if (row.color) setColor(tr, row.color);
-		tr.createEl('th', { cls: 'habit-stamps-name', text: row.name });
+		tr.createEl('th', { cls: 'daygrid-name', text: row.name });
 		days.forEach((_, index) => drawCell(tr.insertCell(), days, row, index, messages));
-		tr.createEl('td', { cls: 'habit-stamps-stats', text: messages.doneDays(row.doneDays) });
+		tr.createEl('td', { cls: 'daygrid-stats', text: messages.doneDays(row.doneDays) });
 	}
 }
 
 function drawCell(parent: HTMLElement, days: Day[], row: HabitRow, index: number | null, messages: Messages): void {
-	const cell = parent.createDiv({ cls: 'habit-stamps-cell' });
+	const cell = parent.createDiv({ cls: 'daygrid-cell' });
 	const day = index === null ? undefined : days[index];
 	if (index === null || !day) return;
 	const status = row.statuses[index] ?? 'none';
@@ -115,18 +115,18 @@ function drawCell(parent: HTMLElement, days: Day[], row: HabitRow, index: number
 }
 
 function setColor(el: HTMLElement, color: string): void {
-	el.style.setProperty('--habit-stamps-done', color);
+	el.style.setProperty('--daygrid-done', color);
 }
 
 /** Keeps the reader's scroll position; on the first draw, brings today into view. */
 export function restoreScroll(container: HTMLElement, scrolled: number | undefined): void {
 	window.requestAnimationFrame(() => {
-		for (const el of Array.from(container.querySelectorAll('.habit-stamps-scroll'))) {
+		for (const el of Array.from(container.querySelectorAll('.daygrid-scroll'))) {
 			if (scrolled !== undefined) {
 				el.scrollLeft = scrolled;
 				continue;
 			}
-			const cell = el.querySelector('.habit-stamps-cell.is-today');
+			const cell = el.querySelector('.daygrid-cell.is-today');
 			if (cell) el.scrollLeft += cell.getBoundingClientRect().right + 8 - el.getBoundingClientRect().right;
 		}
 	});

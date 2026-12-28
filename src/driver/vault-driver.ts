@@ -31,7 +31,7 @@ export function createVaultDriver(app: App): VaultDriver {
 				if (!(await app.vault.adapter.exists(path))) return {};
 				return JSON.parse(await app.vault.adapter.read(path)) as Partial<DailyNotesLocation>;
 			} catch (error) {
-				console.warn('Habit Stamps: could not read the daily notes settings', error);
+				console.warn('Daygrid: could not read the daily notes settings', error);
 				return {};
 			}
 		},

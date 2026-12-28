@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- **Renamed to Daygrid** (plugin ID `daygrid`). It was called Habit Stamps (`habit-stamps`) up to 0.2.1.
+- **Breaking:** the code block is now `daygrid`. Change `habit-stamps` to `daygrid` in your notes.
+- **Breaking:** the CSS classes and variables now start with `daygrid`. Change them in your CSS snippets.
+- Obsidian treats Daygrid as a separate plugin, so set your settings again. You can then remove Habit Stamps.
+
 ## 0.2.1
 
 - Fixed the type warnings from the community review. Nothing changes in how the plugin works.

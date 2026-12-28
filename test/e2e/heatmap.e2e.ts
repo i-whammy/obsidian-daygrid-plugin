@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { obsidianPage } from 'wdio-obsidian-service';
 
-const block = (yaml: string) => `\n\n本文\n\n\`\`\`habit-stamps\n${yaml}\n\`\`\`\n`;
+const block = (yaml: string) => `\n\n本文\n\n\`\`\`daygrid\n${yaml}\n\`\`\`\n`;
 
 // A month far before the demo notes, so the expected result can be written out by hand.
 const FIXTURE = {
@@ -30,7 +30,7 @@ const HABITS = `habits:
 async function doneByHabit(): Promise<Record<string, number[]>> {
 	return browser.execute(() => {
 		const result: Record<string, number[]> = {};
-		for (const row of Array.from(document.querySelectorAll('.workspace-leaf.mod-active .habit-stamps-month tbody tr'))) {
+		for (const row of Array.from(document.querySelectorAll('.workspace-leaf.mod-active .daygrid-month tbody tr'))) {
 			const name = row.querySelector('th')?.textContent ?? '';
 			result[name] = Array.from(row.querySelectorAll<HTMLElement>('[data-status="done"]')).map((cell) =>
 				Number(cell.dataset.date?.slice(8)),
@@ -51,14 +51,14 @@ async function expectDone(expected: Record<string, number[]>): Promise<void> {
 async function openPage(yaml: string): Promise<void> {
 	await obsidianPage.write('検証.md', block(yaml));
 	await obsidianPage.openFile('検証.md');
-	await $('.workspace-leaf.mod-active .habit-stamps').waitForExist();
+	await $('.workspace-leaf.mod-active .daygrid').waitForExist();
 }
 
 const today = () => browser.executeObsidian(({ obsidian }) => obsidian.moment.utc().local().format('YYYY-MM-DD'));
 const status = (habit: string, date: string) =>
 	browser.execute(
 		(name, iso) => {
-			const rows = Array.from(document.querySelectorAll('.habit-stamps-month tbody tr'));
+			const rows = Array.from(document.querySelectorAll('.daygrid-month tbody tr'));
 			const row = rows.find((el) => el.querySelector('th')?.textContent === name);
 			return row?.querySelector<HTMLElement>(`[data-date="${iso}"]`)?.dataset.status;
 		},
@@ -77,7 +77,7 @@ async function chooseWeekStart(value: string): Promise<void> {
 		}
 		const { setting } = app as unknown as { setting: SettingsDialog };
 		setting.open();
-		setting.openTabById('habit-stamps');
+		setting.openTabById('daygrid');
 		await new Promise((resolve) => window.setTimeout(resolve, 300));
 		const dropdown = setting.activeTab.containerEl.querySelector('select');
 		if (!dropdown) throw new Error('no dropdown in the settings tab');
@@ -87,7 +87,7 @@ async function chooseWeekStart(value: string): Promise<void> {
 	}, value);
 }
 
-describe('habit-stamps', () => {
+describe('daygrid', () => {
 	beforeEach(async () => {
 		await browser.executeObsidian(({ app }) => app.workspace.detachLeavesOfType('markdown'));
 		// Not resetVault(): in wdio-obsidian-service 3.5.0 it garbles Japanese text in the notes it restores.
@@ -101,7 +101,7 @@ describe('habit-stamps', () => {
 		const plugins = await browser.executeObsidian(({ app }) =>
 			Object.keys((app as unknown as { plugins: { plugins: object } }).plugins.plugins),
 		);
-		expect(plugins.filter((id) => !id.startsWith('wdio'))).toEqual(['habit-stamps']);
+		expect(plugins.filter((id) => !id.startsWith('wdio'))).toEqual(['daygrid']);
 	});
 
 	it('draws tasks and properties from daily notes in one month table', async () => {
@@ -112,13 +112,13 @@ describe('habit-stamps', () => {
 			'8,000歩': [2, 6],
 			早起き: [2, 6],
 		});
-		await expect($$('.habit-stamps-month tbody tr:first-child [data-date]')).toBeElementsArrayOfSize(28);
+		await expect($$('.daygrid-month tbody tr:first-child [data-date]')).toBeElementsArrayOfSize(28);
 	});
 
 	it('draws a year grid per habit with the current streak', async () => {
 		await openPage('habits: 読書');
-		await expect($('.habit-stamps-stats')).toHaveText(/(連続 5日|5 day streak)/);
-		const days = await $$('.habit-stamps-year [data-date]').length;
+		await expect($('.daygrid-stats')).toHaveText(/(連続 5日|5 day streak)/);
+		const days = await $$('.daygrid-year [data-date]').length;
 		expect(days === 365 || days === 366).toBe(true);
 	});
 
@@ -166,8 +166,8 @@ describe('habit-stamps', () => {
 
 	it('moves to another month', async () => {
 		await openPage('month: 2025-03\nhabits: 読書');
-		await $('.habit-stamps-nav button:first-child').click();
-		await expect($('.habit-stamps-period')).toHaveText('2025-02');
+		await $('.daygrid-nav button:first-child').click();
+		await expect($('.daygrid-period')).toHaveText('2025-02');
 		await expectDone({ 読書: [1, 2, 4] });
 	});
 
@@ -183,21 +183,21 @@ describe('habit-stamps', () => {
 
 	it('explains a mistake in the block', async () => {
 		await openPage('habits: 読書\nveiw: month');
-		await expect($('.habit-stamps-error')).toHaveText(/veiw/);
+		await expect($('.daygrid-error')).toHaveText(/veiw/);
 	});
 
 	it('inserts a starter block', async () => {
 		await obsidianPage.write('空.md', '');
 		await obsidianPage.openFile('空.md');
-		await browser.executeObsidianCommand('habit-stamps:insert-block');
-		await browser.waitUntil(async () => (await obsidianPage.read('空.md')).includes('```habit-stamps'));
+		await browser.executeObsidianCommand('daygrid:insert-block');
+		await browser.waitUntil(async () => (await obsidianPage.read('空.md')).includes('```daygrid'));
 	});
 
 	it('redraws when a setting changes', async () => {
 		await openPage('habits: 読書');
 		const firstRow = () =>
 			browser.execute(() => {
-				const week = document.querySelectorAll('.habit-stamps-year .habit-stamps-week')[20];
+				const week = document.querySelectorAll('.daygrid-year .daygrid-week')[20];
 				const date = week?.querySelector<HTMLElement>('[data-date]')?.dataset.date;
 				return date && new Date(`${date}T00:00:00Z`).getUTCDay();
 			});
@@ -223,8 +223,8 @@ describe('habit-stamps', () => {
 				await app.workspace.getLeaf().openFile(file, { state: { mode: 'preview' } });
 			}
 		});
-		await expect($('.markdown-reading-view .habit-stamps-year .habit-stamps-cell')).toExist();
-		await expect($('.markdown-reading-view .habit-stamps-header .habit-stamps-stats')).toHaveText(/^実施 \d+日 · 連続 5日$/);
+		await expect($('.markdown-reading-view .daygrid-year .daygrid-cell')).toExist();
+		await expect($('.markdown-reading-view .daygrid-header .daygrid-stats')).toHaveText(/^実施 \d+日 · 連続 5日$/);
 		await browser.pause(500);
 		const kind = (await obsidianPage.getPlatform()).isMobile ? 'mobile' : 'desktop';
 		await browser.saveScreenshot(`test/output/${kind}-${browser.getObsidianVersion()}.png`);

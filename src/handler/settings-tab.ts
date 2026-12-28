@@ -1,12 +1,12 @@
 import { PluginSettingTab, Setting, type App, type SettingDefinitionItem } from 'obsidian';
 import type { Settings } from '../domain/settings';
-import type HabitStampsPlugin from '../main';
+import type DaygridPlugin from '../main';
 import { changeSetting } from '../usecase/settings';
 
-export class HabitStampsSettingTab extends PluginSettingTab {
+export class DaygridSettingTab extends PluginSettingTab {
 	constructor(
 		app: App,
-		private plugin: HabitStampsPlugin,
+		private plugin: DaygridPlugin,
 	) {
 		super(app, plugin);
 	}

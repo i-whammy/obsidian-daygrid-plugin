@@ -1,4 +1,4 @@
-# Habit Stamps（Obsidianプラグイン）
+# Daygrid（Obsidianプラグイン）
 
 要件、設計判断、未決事項は `docs/HANDOFF.md` にある。作業の前に読むこと。
 

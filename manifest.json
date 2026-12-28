@@ -1,7 +1,7 @@
 {
-	"id": "habit-stamps",
-	"name": "Habit Stamps",
-	"version": "0.2.1",
+	"id": "daygrid",
+	"name": "Daygrid",
+	"version": "0.3.0",
 	"minAppVersion": "1.6.7",
 	"description": "Shows habits recorded in daily notes, as task checkboxes or properties, as a done or not done heatmap. No other plugin needed.",
 	"author": "i-whammy",
