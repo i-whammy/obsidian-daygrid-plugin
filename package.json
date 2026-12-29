@@ -10,7 +10,7 @@
 		"build": "tsc -noEmit && node esbuild.config.mjs production",
 		"lint": "eslint .",
 		"test": "vitest run",
-		"test:e2e": "npm run build && wdio run ./wdio.conf.mts",
+		"test:e2e": "pnpm run build && wdio run ./wdio.conf.mts",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"license": "0BSD",
@@ -34,5 +34,6 @@
 		"wdio-obsidian-reporter": "^3.5.0",
 		"wdio-obsidian-service": "^3.5.0",
 		"yaml": "^2.9.1"
-	}
+	},
+	"packageManager": "pnpm@12.31.0"
 }

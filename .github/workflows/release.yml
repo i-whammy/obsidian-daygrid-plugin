@@ -39,19 +39,20 @@ jobs:
             attestations: write
         steps:
             - uses: actions/checkout@v6
+            - uses: pnpm/action-setup@v6 # the version comes from packageManager in package.json
             - uses: actions/setup-node@v6
               with:
                   node-version: 24
-                  cache: 'npm'
-            - run: npm ci
+                  cache: 'pnpm'
+            - run: pnpm install --frozen-lockfile
             - name: Read the version from manifest.json
               run: |
                   version="$(jq -r .version manifest.json)"
                   echo "VERSION=$version" >> "$GITHUB_ENV"
                   if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "$version"; fi
-            - run: npm run lint
-            - run: npm test
-            - run: xvfb-run -a npm run test:e2e
+            - run: pnpm run lint
+            - run: pnpm test
+            - run: xvfb-run -a pnpm run test:e2e
             - name: Attest build provenance
               uses: actions/attest@v4
               with:
@@ -65,7 +66,7 @@ jobs:
                   if release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" 2> /dev/null)"; then
                       # Only add files built from the code that the tag points to.
                       git fetch --quiet --depth=1 origin "+refs/tags/$VERSION:refs/tags/$VERSION"
-                      git diff --exit-code --stat "$VERSION" HEAD -- src styles.css manifest.json package-lock.json esbuild.config.mjs
+                      git diff --exit-code --stat "$VERSION" HEAD -- src styles.css manifest.json pnpm-lock.yaml pnpm-workspace.yaml esbuild.config.mjs
                       id="$(jq -r .id <<< "$release")"
                       for file in main.js manifest.json styles.css; do
                           if jq -e --arg name "$file" 'any(.assets[]; .name == $name)' <<< "$release" > /dev/null; then

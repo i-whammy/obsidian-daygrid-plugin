@@ -77,12 +77,12 @@ A habit is a name, or a map with these keys:
 ## Development
 
 ```bash
-npm install
-npm run dev       # watch build
-npm run build     # type-check + production build
-npm run lint
-npm test          # unit tests (vitest)
-npm run test:e2e  # tests in the real app; on a machine without a display: xvfb-run -a npm run test:e2e
+pnpm install       # the pnpm version is set by packageManager in package.json
+pnpm run dev       # watch build
+pnpm run build     # type-check + production build
+pnpm run lint
+pnpm test          # unit tests (vitest)
+pnpm run test:e2e  # tests in the real app; on a machine without a display: xvfb-run -a pnpm run test:e2e
 ```
 
 `node test/make-demo-vault.mjs <new folder>` writes a vault with six months of sample notes.
