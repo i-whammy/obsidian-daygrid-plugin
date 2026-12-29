@@ -80,6 +80,7 @@ habits:
 | 実施した日数と連続日数は数えず、表示もしない | ユーザーが不要と判断（2026-12-28。日数は0.3.1、連続日数は0.3.2で削除） |
 | ライセンス0BSD、作者名i-whammy | 既存のプラグインJournal Createrに合わせた |
 | 新しい版が `main` に入ると、テストのあと公開まで自動で進む。確認は `main` に入れる前に、画面画像を見たユーザーのOKで行う | ユーザーが2026-12-28に決定（それまでは下書きまで自動、公開は手動）。公開ボタンを押す手間をなくし、人の確認は残すため |
+| パッケージ管理はpnpm。版は `package.json` の `packageManager` に固定する | ユーザーの依頼（2026-12-29）でnpmから移した。依存の版は移行の前後で同じで、`main.js` も1バイトも変わらない |
 
 ## 近い既製品（2026-12-27に各説明ページで確認、動作は未確認）
 
@@ -138,11 +139,13 @@ test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 Node.js 22で確認しました。
 
 ```bash
-npm install
-npm run lint && npm test && npm run build
-xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
+pnpm install
+pnpm run lint && pnpm test && pnpm run build
+xvfb-run -a pnpm run test:e2e   # 画面のある環境では xvfb-run は不要
 ```
 
+- 依存を足してインストールスクリプトの確認で止まったら、`pnpm-workspace.yaml` の `allowBuilds` に `true` か `false` で書く
+- `.npmrc` は `pnpm version` がタグに `v` を付けないようにするためのもの。`pnpm-workspace.yaml` の `tagVersionPrefix` では効かなかった（pnpm 12.31.0）
 - E2Eは初回にObsidian本体を `.obsidian-cache/` へダウンロードします。このフォルダはコミットしないでください
 - 画面画像は `test/output/` にできます
 - wdio-obsidian-service 3.5.0の `resetVault()` は、変更された日本語のノートを文字化けさせて戻します。テストでは使わず、変えたファイルを書き戻しています
@@ -155,7 +158,7 @@ xvfb-run -a npm run test:e2e   # 画面のある環境では xvfb-run は不要
 ```text
 Obsidianプラグイン「Daygrid」（旧名 Habit Stamps）の開発を続けるプロジェクトです。
 作業の前に CLAUDE.md と docs/HANDOFF.md を読み、決まりごとと設計判断に従ってください。
-変更したら npm run lint、npm test、npm run test:e2e を通してください。
+変更したら pnpm run lint、pnpm test、pnpm run test:e2e を通してください。
 版を上げて main に入れると、テストのあと自動で公開されます。main に入れる前に、必ず画面画像を見せて私のOKをもらってください。
 プラグインのIDとコードブロック名は変えないでください。
 ```
@@ -173,6 +176,14 @@ Obsidianプラグイン「Daygrid」（旧名 Habit Stamps）の開発を続け�
 
 公開後に変えられるもの: 表示名は `manifest.json` の `name` を変えて新しい版を出せば変わる。IDは変えられない。コードブロック名を変えると、使っている人のノートが動かなくなる。
 
+## コミュニティの審査とpnpm
+
+審査は依存をインストールして `build` を動かす。pnpmに対応しているかは、公式の資料に書かれていない（2026-12-29）。`pnpm-lock.yaml` を消して審査を通そうとしたプラグインのPR（Fundaments-Work/Lemma #5）があるが、本文は読めておらず、原因は分からない。
+
+- 新しい版を出す前に、コミュニティの管理画面の **Review branch** でそのブランチを試しに審査する
+- pnpm 10.34.10、11.29.1、12.31.0ではインストールとビルドが通り、同じ `main.js` ができた。pnpm 9は `pnpm-lock.yaml` を読めない
+- 審査が依存のインストールで失敗したら、npmに戻すことをユーザーに相談する
+
 ## IDの空きの調べ方
 
 `https://community.obsidian.md/plugins/<ID>` を開き、404なら公開中の登録はありません。obsidian-releasesの `community-plugins.json` とコミュニティの検索には載らない登録があり、`habit-heatmap` もその1つでした。審査中や予約済みのIDは、申請するまで分かりません。
@@ -181,8 +192,8 @@ Obsidianプラグイン「Daygrid」（旧名 Habit Stamps）の開発を続け�
 
 **版を上げたコードを `main` に入れると、確認なしで公開されます。** 人の確認は、その前の手順3だけです。
 
-1. ブランチで、`CHANGELOG.md` に新しい版の節を書き、`npm version patch --no-git-tag-version` で版を上げてpushし、CIが通るのを確かめる（`main` 以外へのpushでは公開されない）
-2. 手元で `npm run test:e2e` を動かし、`test/output/` の画面画像を用意する（ClaudeのクラウドからはCIに添付された画像を取れなかった）
+1. ブランチで、`CHANGELOG.md` に新しい版の節を書き、`pnpm version patch --no-git-tag-version` で版を上げてpushし、CIが通るのを確かめる（`main` 以外へのpushでは公開されない）
+2. 手元で `pnpm run test:e2e` を動かし、`test/output/` の画面画像を用意する（ClaudeのクラウドからはCIに添付された画像を取れなかった）
 3. **画面画像と変更点をユーザーに見せ、OKの返事をもらう。** そのあとで版に入る内容を変えたら、もう一度もらう
 4. OKをもらったコミットを `main` に入れる。テストのあと、3つのファイル（`main.js`、`manifest.json`、`styles.css`）がそろってから自動で公開される（ワークフロー **Release Obsidian plugin**）。説明文には `CHANGELOG.md` のその版の節だけが入り（公開しなかった版の変更は、次の版の節にも書く）、タグ（`v` は付けない）も付く
 5. ワークフローが成功し、リリースに3つのファイルがあるのを確かめる

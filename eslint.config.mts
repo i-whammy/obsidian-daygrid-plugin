@@ -23,7 +23,6 @@ export default defineConfig(
 		'versions.json',
 		'main.js',
 		'package.json',
-		'package-lock.json',
 		'tsconfig.json',
 	]),
 	{
