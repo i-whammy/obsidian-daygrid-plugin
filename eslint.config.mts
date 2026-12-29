@@ -6,7 +6,7 @@ function layer(name: string, forbidden: string[]) {
 	return {
 		files: [`src/${name}/**/*.ts`],
 		rules: {
-			'no-restricted-imports': ['error', { patterns: [{ group: forbidden, message: `Not allowed in ${name}/. See docs/HANDOFF.md.` }] }],
+			'no-restricted-imports': ['error', { patterns: [{ group: forbidden, message: `Not allowed in ${name}/. See docs/design.md.` }] }],
 		},
 	} as const;
 }

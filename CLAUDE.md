@@ -1,6 +1,10 @@
 # Daygrid（Obsidianプラグイン）
 
-要件、設計判断、未決事項は `docs/HANDOFF.md` にある。作業の前に読むこと。
+作業の内容に合わせて、先に読むこと。
+
+- コードや見た目を変える: `docs/design.md`（要件、設計判断、構成、未決事項）
+- 版を上げる、公開する: `.claude/skills/release/SKILL.md`（`release` スキル）
+- コミュニティの登録や審査を扱う: `docs/community-review.md`
 
 ## コマンド
 
@@ -14,11 +18,11 @@
 
 - 版を上げる変更は、ブランチにpushしてCIを通す。次に `test/output/` の画面画像をユーザーに見せ、OKの返事をもらってから `main` に入れる
 - OKをもらったあとに、版に入る内容（コード、見た目、CHANGELOG）を変えたら、もう一度OKをもらう
-- 手順は `docs/HANDOFF.md` の「公開の手順」
+- 版を上げる前に `release` スキルを読み、その手順に従う
 
 ## 決まりごと
 
-- `src/` は handler → usecase → domain、usecase → driver の4層。importの決まりは `pnpm run lint` が検査する。詳しくは `docs/HANDOFF.md` の「構成」
+- `src/` は handler → usecase → domain、usecase → driver の4層。importの決まりは `pnpm run lint` が検査する。詳しくは `docs/design.md` の「構成」
 - `obsidian` をimportしてよいのは handler、driver、`main.ts` だけ
 - usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
 - 単体テストはVitestで、domainとusecaseのexportされた関数だけを対象にする。handlerとdriverはE2Eで確かめる
