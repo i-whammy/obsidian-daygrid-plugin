@@ -1,6 +1,6 @@
 # 設計
 
-Daygrid（旧名 Habit Stamps）の要件、設計判断、構成、未決事項。使い方は `README.md`、公開の手順は `.claude/skills/release/SKILL.md`、コミュニティの審査は `docs/community-review.md` にあります。
+Daygrid（旧名 Habit Stamps）の要件、設計判断、構成、開発の決まり、未決事項。使い方は `README.md`、公開の手順は `.claude/skills/release/SKILL.md`、コミュニティの審査は `docs/community-review.md` にあります。
 
 ## 目的と要件
 
@@ -18,7 +18,7 @@ Daygrid（旧名 Habit Stamps）の要件、設計判断、構成、未決事項
 | --- | --- |
 | 本文のチェックボックスとYAMLプロパティの両方を読む | はい・いいえの習慣はTodoとして書くのが自然で、歩数や時刻はプロパティが合う。どちらも標準機能 |
 | 両方に記録があれば、どちらかが実施なら実施とする | 優先順位を覚えずに済む |
-| Dataviewは使わない | Obsidianの公開API（metadataCache）だけで読めるため |
+| Dataviewなど他のプラグインに依存しない | Obsidianの公開API（metadataCache）だけで読めるため |
 | 習慣の定義は設定画面ではなくコードブロックのYAMLに書く | ノートを見れば定義が分かり、プラグインを外しても残る。ページごとに変えられる |
 | 条件は `min` / `max` / `is` で書く | `>= 8000` はYAMLの特殊記号と衝突し、引用符が必要になる |
 | 時刻は分に直して比べる | 「7時までに起きる」を `max: 07:00` で書けるようにするため |
@@ -52,9 +52,9 @@ test/e2e/      実際のObsidianでのテスト。handlerとdriverはここで�
 test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 ```
 
-依存の向きは `handler → usecase → domain` と `usecase → driver` です。
+依存の向きは `handler → usecase → domain` と `usecase → driver` です。`obsidian` をimportしてよいのは handler、driver、`main.ts` だけです。
 
-| 層 | importできないもの（ESLintで検査） |
+| 層 | importできないもの（`pnpm run lint` で検査） |
 | --- | --- |
 | domain | `obsidian`、usecase、handler、driver |
 | usecase | `obsidian`、handler |
@@ -65,6 +65,15 @@ test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 - usecaseはdriverの型だけをimportし、実物は引数で受け取る。テストでは `test/unit/usecase/fake-drivers.ts` のメモリ上の保管庫を渡す
 - 画面への描画はdriverではなくhandlerに置いた。usecaseが描く内容をすべてデータで返し、handlerはそれを画面に置くだけにするため
 
+## 開発の決まり
+
+- 単体テストはVitestで、domainとusecaseのexportされた関数だけを対象にする。handlerとdriverはE2Eで確かめる
+- 日付は `YYYY-MM-DD` の文字列で扱う（時差で日がずれないようにするため）
+- 画面の文言は `src/handler/messages.ts` に日本語と英語の両方を書く
+- `package.json` の `build` は本番ビルド専用にする（公式の自動審査が実行するため）
+- `tsconfig.json` の `esModuleInterop` は外さない。コミュニティの審査がこの設定で型を調べるため。`moment()` は呼べない型になるので、`moment.utc()` などの関数を使う
+- GitHub Actionsの `uses` は、タグではなくcommit hash（40桁）で指定し、後ろに `# v6.1.0` のように版を書く。タグは後から別のコードに付け替えられるため
+
 ## ビルドとテストの注意
 
 コマンドは `CLAUDE.md` にあります。
@@ -72,6 +81,7 @@ test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 - 依存を足してインストールスクリプトの確認で止まったら、`pnpm-workspace.yaml` の `allowBuilds` に `true` か `false` で書く
 - `.npmrc` は `pnpm version` がタグに `v` を付けないようにするためのもの。`pnpm-workspace.yaml` の `tagVersionPrefix` では効かなかった（pnpm 12.31.0）
 - E2Eは初回にObsidian本体を `.obsidian-cache/` へダウンロードします。このフォルダはコミットしないでください
+- `minAppVersion` を変えたら `test:e2e` の earliest も自動で変わる
 - 画面画像は `test/output/` にできます
 - wdio-obsidian-service 3.5.0の `resetVault()` は、変更された日本語のノートを文字化けさせて戻します。テストでは使わず、変えたファイルを書き戻しています
 
