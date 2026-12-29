@@ -1,0 +1,7 @@
+# Which dependencies may run their install scripts. pnpm fails on one that is not listed.
+# None is needed: esbuild and classic-level ship ready-made binaries, and the tests use neither Edge nor Firefox.
+allowBuilds:
+  classic-level: false
+  edgedriver: false
+  esbuild: false
+  geckodriver: false

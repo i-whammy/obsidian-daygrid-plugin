@@ -4,9 +4,9 @@
 
 ## コマンド
 
-- `npm install` のあと、`npm run lint` / `npm test` / `npm run build`
-- `npm run test:e2e`: 実際のObsidianを自動でダウンロードして動かす。画面のない環境では `xvfb-run -a` を付ける
-- 版を絞るとき: `OBSIDIAN_VERSIONS=latest/latest npm run test:e2e`
+- `pnpm install` のあと、`pnpm run lint` / `pnpm test` / `pnpm run build`
+- `pnpm run test:e2e`: 実際のObsidianを自動でダウンロードして動かす。画面のない環境では `xvfb-run -a` を付ける
+- 版を絞るとき: `OBSIDIAN_VERSIONS=latest/latest pnpm run test:e2e`
 
 ## 公開の決まり（必ず守る）
 
@@ -18,7 +18,7 @@
 
 ## 決まりごと
 
-- `src/` は handler → usecase → domain、usecase → driver の4層。importの決まりは `npm run lint` が検査する。詳しくは `docs/HANDOFF.md` の「構成」
+- `src/` は handler → usecase → domain、usecase → driver の4層。importの決まりは `pnpm run lint` が検査する。詳しくは `docs/HANDOFF.md` の「構成」
 - `obsidian` をimportしてよいのは handler、driver、`main.ts` だけ
 - usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
 - 単体テストはVitestで、domainとusecaseのexportされた関数だけを対象にする。handlerとdriverはE2Eで確かめる
