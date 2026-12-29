@@ -28,3 +28,4 @@
 - `minAppVersion` を変えたら `test:e2e` の earliest も自動で変わる
 - `package.json` の `build` は本番ビルド専用にする（公式の自動審査が実行するため）
 - `tsconfig.json` の `esModuleInterop` は外さない。コミュニティの審査がこの設定で型を調べるため。`moment()` は呼べない型になるので、`moment.utc()` などの関数を使う
+- GitHub Actionsの `uses` は、タグではなくcommit hash（40桁）で指定し、後ろに `# v6.1.0` のように版を書く。タグは後から別のコードに付け替えられるため
