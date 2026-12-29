@@ -1,7 +1,7 @@
 name: Release Obsidian plugin
 
 # A push to main with a version that has no release yet is tested and then PUBLISHED, with no further confirmation.
-# So get the owner's OK on the screenshots before a new version goes to main (see docs/HANDOFF.md).
+# So get the owner's OK on the screenshots before a new version goes to main (see .claude/skills/release/SKILL.md).
 # "Run workflow" on main does the same. Other branches and tags never publish a new version.
 on:
     workflow_dispatch:
