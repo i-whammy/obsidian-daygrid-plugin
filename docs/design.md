@@ -55,12 +55,14 @@ test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 
 依存の向きは `handler → usecase → domain` と `driver → usecase/port → domain` です。usecaseは外側の層（handler、driver）を知りません。`obsidian` をimportしてよいのは handler、driver、`main.ts` だけです。
 
-| 層 | importできないもの（`pnpm run lint` で検査） |
+| 層 | 同じ層のほかにimportしてよいもの（`pnpm run lint` で検査） |
 | --- | --- |
-| domain | `obsidian`、usecase、handler、driver |
-| usecase（portを含む） | `obsidian`、handler、driver |
-| driver | usecase（portを除く）、handler |
-| handler | driver |
+| domain | なし |
+| usecase（portを含む） | domain |
+| driver | domain、usecase/port、`obsidian` |
+| handler | domain、usecase、`main.ts`、`obsidian` |
+
+表にないものは、外部のパッケージも含めてすべて禁止です。増やすときは `eslint.config.mts` の `layer(...)` の許可リストとこの表の両方に足します。
 
 - usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
 - usecaseがimportしてよい層はdomainだけ。driverは `src/usecase/port/` の型で表し、実物は引数で受け取る（ユーザーの指定、2026-12-31）。テストでは `test/unit/usecase/fake-drivers.ts` のメモリ上の保管庫を渡す
