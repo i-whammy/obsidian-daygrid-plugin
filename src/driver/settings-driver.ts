@@ -1,10 +1,5 @@
 import type { Plugin } from 'obsidian';
-import type { Settings } from '../domain/settings';
-
-export interface SettingsDriver {
-	load(): Promise<unknown>;
-	save(settings: Settings): Promise<void>;
-}
+import type { SettingsDriver } from '../usecase/port/settings-driver';
 
 export function createSettingsDriver(plugin: Plugin): SettingsDriver {
 	return {

@@ -1,5 +1,5 @@
 import { toSettings, withSetting, type Settings } from '../domain/settings';
-import type { SettingsDriver } from '../driver/settings-driver';
+import type { SettingsDriver } from './port/settings-driver';
 
 export async function loadSettings(driver: SettingsDriver): Promise<Settings> {
 	return toSettings(await driver.load());

@@ -40,9 +40,9 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
-	// The layers: handler -> usecase -> domain, and usecase -> driver. Only handler and driver know Obsidian.
+	// The layers: handler -> usecase -> domain, and driver -> usecase/port. Only handler and driver know Obsidian.
 	layer('domain', ['obsidian', '**/usecase/*', '**/handler/*', '**/driver/*', '**/main']),
-	layer('usecase', ['obsidian', '**/handler/*', '**/main']),
-	layer('driver', ['**/usecase/*', '**/handler/*', '**/main']),
+	layer('usecase', ['obsidian', '**/handler/*', '**/driver/*', '**/main']),
+	layer('driver', ['**/usecase/*', '!**/usecase/port', '**/handler/*', '**/main']),
 	layer('handler', ['**/driver/*']),
 );

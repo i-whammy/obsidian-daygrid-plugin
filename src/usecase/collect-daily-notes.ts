@@ -1,7 +1,7 @@
 import { datedName, resolveLocation, type DailyNotes, type DailyNotesLocation } from '../domain/daily-note';
 import { parseTaskLine } from '../domain/habit';
 import type { Settings } from '../domain/settings';
-import type { VaultDriver } from '../driver/vault-driver';
+import type { VaultDriver } from './port/vault-driver';
 
 /** Finds the daily notes and reads what habits are judged by. */
 export async function collectDailyNotes(
