@@ -1,5 +1,6 @@
 import obsidianmd from 'eslint-plugin-obsidianmd';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 import { globalIgnores, defineConfig } from 'eslint/config';
 
 /**
@@ -53,6 +54,16 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	// After obsidianmd's config, which turns some of these rules down to warnings or off.
+	{
+		files: ['**/*.{ts,mts}'],
+		extends: [tseslint.configs.strictTypeChecked],
+		rules: {
+			'@typescript-eslint/switch-exhaustiveness-check': 'error',
+			// obsidianmd/no-misused-promises is the same rule, without mistaking Obsidian's chaining then() for a Promise.
+			'@typescript-eslint/no-misused-promises': 'off',
+		},
+	},
 	// The layers: handler -> usecase -> domain, and driver -> usecase/port. Only handler and driver know Obsidian.
 	layer('domain', []),
 	layer('usecase', ['../domain/']),

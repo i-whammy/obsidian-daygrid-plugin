@@ -10,7 +10,9 @@ describe('parseTaskLine', () => {
 		['> - [x] 読書', { text: '読書', done: true }],
 		['- [-] 読書', { text: '読書', done: false }],
 		['- [/] 読書', { text: '読書', done: false }],
-	])('%s', (line, expected) => expect(parseTaskLine(line)).toEqual(expected));
+	])('%s', (line, expected) => {
+		expect(parseTaskLine(line)).toEqual(expected);
+	});
 
 	it('ignores lines that are not tasks', () => {
 		expect(parseTaskLine('- 読書')).toBeNull();
@@ -32,7 +34,9 @@ describe('normalizeTask', () => {
 		['**読書**', '読書'],
 		['読書 %%メモ%%', '読書'],
 		['ＲＵＮ　５ｋｍ', 'run 5km'],
-	])('%s', (text, expected) => expect(normalizeTask(text)).toBe(expected));
+	])('%s', (text, expected) => {
+		expect(normalizeTask(text)).toBe(expected);
+	});
 
 	it('keeps different habits apart', () => {
 		expect(normalizeTask('読書メモを書く')).not.toBe(normalizeTask('読書'));
@@ -51,7 +55,9 @@ describe('toNumber', () => {
 		['たくさん', null],
 		['', null],
 		[null, null],
-	])('%s', (value, expected) => expect(toNumber(value)).toBe(expected));
+	])('%s', (value, expected) => {
+		expect(toNumber(value)).toBe(expected);
+	});
 });
 
 describe('judgeValue without a condition', () => {
@@ -69,7 +75,9 @@ describe('judgeValue without a condition', () => {
 		['No', 'missed'],
 		[[], 'none'],
 		[['腕立て', '腹筋'], 'done'],
-	])('%s', (value, expected) => expect(judgeValue(value)).toBe(expected));
+	])('%s', (value, expected) => {
+		expect(judgeValue(value)).toBe(expected);
+	});
 });
 
 describe('judgeValue with a condition', () => {
@@ -86,7 +94,9 @@ describe('judgeValue with a condition', () => {
 		['普通', { is: ['良い', '最高'] }, 'missed'],
 		['たくさん', { min: 1 }, 'missed'],
 		[null, { max: 2 }, 'none'],
-	])('%s %o', (value, condition, expected) => expect(judgeValue(value, condition)).toBe(expected));
+	])('%s %o', (value, condition, expected) => {
+		expect(judgeValue(value, condition)).toBe(expected);
+	});
 });
 
 describe('judgeDay', () => {

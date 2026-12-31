@@ -10,7 +10,9 @@ describe('date', () => {
 		expect(addYears('2028-02-29', -1)).toBe('2027-02-28');
 		expect(addYears('2028-02-29', 4)).toBe('2032-02-29');
 	});
-	it('knows the weekday', () => expect(weekday('2026-12-27')).toBe(0));
+	it('knows the weekday', () => {
+		expect(weekday('2026-12-27')).toBe(0);
+	});
 	it('lists both ends of a range', () => {
 		expect(daysBetween('2026-12-30', '2027-01-01')).toEqual(['2026-12-30', '2026-12-31', '2027-01-01']);
 	});

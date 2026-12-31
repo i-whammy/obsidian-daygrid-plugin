@@ -77,7 +77,8 @@ export function judgeValue(value: unknown, condition?: Condition): Status {
 	if (value === null || value === undefined || value === '') return 'none';
 	if (condition) {
 		if (condition.is) {
-			const text = typeof value === 'object' ? '' : normalizeName(`${value as string | number | boolean}`);
+			const isScalar = typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+			const text = isScalar ? normalizeName(String(value)) : '';
 			return condition.is.includes(text) ? 'done' : 'missed';
 		}
 		const number = toNumber(value);

@@ -30,7 +30,9 @@ export class HeatmapBlock extends MarkdownRenderChild {
 		this.registerEvent(this.plugin.events.on('settings-changed', redraw));
 		// Picks up the new day after midnight; nothing is redrawn when nothing changed.
 		this.registerInterval(window.setInterval(redraw, 60_000));
-		this.registerDomEvent(this.containerEl, 'click', (event) => this.onClick(event));
+		this.registerDomEvent(this.containerEl, 'click', (event) => {
+			this.onClick(event);
+		});
 		void this.show();
 	}
 

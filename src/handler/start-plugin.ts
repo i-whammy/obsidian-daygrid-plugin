@@ -14,7 +14,9 @@ export async function startPlugin(plugin: DaygridPlugin): Promise<void> {
 	plugin.addCommand({
 		id: 'insert-block',
 		name: plugin.messages.insertCommand,
-		editorCallback: (editor) => insertStarterBlock(plugin.drivers.editor(editor), plugin.messages.sampleHabits),
+		editorCallback: (editor) => {
+			insertStarterBlock(plugin.drivers.editor(editor), plugin.messages.sampleHabits);
+		},
 	});
 	plugin.addSettingTab(new DaygridSettingTab(plugin.app, plugin));
 }
