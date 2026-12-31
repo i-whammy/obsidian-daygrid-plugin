@@ -45,24 +45,27 @@ Daygrid（旧名 Habit Stamps）の要件、設計判断、構成、開発の決
 src/main.ts    入口。driverを作り、handlerに渡す
 src/handler/   Obsidianからの操作（ブロックの描画、クリック、コマンド、設定画面）を受け、usecaseを呼ぶ。画面への描画と文言もここ
 src/usecase/   処理の流れ。外から呼ぶ関数をexportし、driverは引数で受け取る
+src/usecase/port/  usecaseが外に求める操作（ノートの読み取り、日付の解釈、設定の保存など）を抽象化した型。driverがこれを実装する
 src/domain/    型とドメインロジック。Obsidianにも他の層にも依存しない
-src/driver/    Obsidianへの操作（ノートの読み取り、日付の解釈、設定の保存など）を抽象化した型と、その実装
+src/driver/    usecase/portの型の、Obsidianを使った実装。`create…` 関数で作る
 test/unit/     Vitest。domainとusecaseのexportされた関数だけを対象にする
 test/e2e/      実際のObsidianでのテスト。handlerとdriverはここで確かめる
 test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 ```
 
-依存の向きは `handler → usecase → domain` と `usecase → driver` です。`obsidian` をimportしてよいのは handler、driver、`main.ts` だけです。
+依存の向きは `handler → usecase → domain` と `driver → usecase/port → domain` です。usecaseは外側の層（handler、driver）を知りません。`obsidian` をimportしてよいのは handler、driver、`main.ts` だけです。
 
-| 層 | importできないもの（`pnpm run lint` で検査） |
+| 層 | 同じ層のほかにimportしてよいもの（`pnpm run lint` で検査） |
 | --- | --- |
-| domain | `obsidian`、usecase、handler、driver |
-| usecase | `obsidian`、handler |
-| driver | usecase、handler |
-| handler | driver |
+| domain | なし |
+| usecase（portを含む） | domain |
+| driver | domain、usecase/port、`obsidian` |
+| handler | domain、usecase、`main.ts`、`obsidian` |
+
+表にないものは、外部のパッケージも含めてすべて禁止です。増やすときは `eslint.config.mts` の `layer(...)` の許可リストとこの表の両方に足します。
 
 - usecaseに補助関数が欲しくなったら、まずdomainに置けないかを考える
-- usecaseはdriverの型だけをimportし、実物は引数で受け取る。テストでは `test/unit/usecase/fake-drivers.ts` のメモリ上の保管庫を渡す
+- usecaseがimportしてよい層はdomainだけ。driverは `src/usecase/port/` の型で表し、実物は引数で受け取る（ユーザーの指定、2026-12-31）。テストでは `test/unit/usecase/fake-drivers.ts` のメモリ上の保管庫を渡す
 - 画面への描画はdriverではなくhandlerに置いた。usecaseが描く内容をすべてデータで返し、handlerはそれを画面に置くだけにするため
 
 ## 開発の決まり

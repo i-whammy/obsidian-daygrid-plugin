@@ -1,5 +1,5 @@
 import { starterBlock } from '../domain/starter-block';
-import type { EditorDriver } from '../driver/editor-driver';
+import type { EditorDriver } from './port/editor-driver';
 
 /** `habits` are sample names in the reader's language. */
 export function insertStarterBlock(editor: EditorDriver, habits: string[]): void {

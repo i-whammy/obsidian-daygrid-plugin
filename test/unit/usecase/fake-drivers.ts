@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 import { parse } from 'yaml';
 import type { DailyNotesLocation } from '../../../src/domain/daily-note';
-import type { VaultDriver } from '../../../src/driver/vault-driver';
-import type { YamlDriver } from '../../../src/driver/yaml-driver';
+import type { VaultDriver } from '../../../src/usecase/port/vault-driver';
+import type { YamlDriver } from '../../../src/usecase/port/yaml-driver';
 
 export interface FakeNote {
 	properties?: Record<string, unknown>;

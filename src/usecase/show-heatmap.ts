@@ -2,9 +2,9 @@ import { ConfigError, parseConfig, type ConfigProblem } from '../domain/block-co
 import type { DailyNotesLocation } from '../domain/daily-note';
 import { buildHeatmap, type Heatmap } from '../domain/heatmap';
 import { firstWeekday, type Settings } from '../domain/settings';
-import type { CalendarDriver } from '../driver/calendar-driver';
-import type { VaultDriver } from '../driver/vault-driver';
-import type { YamlDriver } from '../driver/yaml-driver';
+import type { CalendarDriver } from './port/calendar-driver';
+import type { VaultDriver } from './port/vault-driver';
+import type { YamlDriver } from './port/yaml-driver';
 import { collectDailyNotes } from './collect-daily-notes';
 
 export interface ShowHeatmapDrivers {
