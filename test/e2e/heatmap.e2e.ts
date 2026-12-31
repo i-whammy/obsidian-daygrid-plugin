@@ -89,7 +89,9 @@ async function chooseWeekStart(value: string): Promise<void> {
 
 describe('daygrid', () => {
 	beforeEach(async () => {
-		await browser.executeObsidian(({ app }) => app.workspace.detachLeavesOfType('markdown'));
+		await browser.executeObsidian(({ app }) => {
+			app.workspace.detachLeavesOfType('markdown');
+		});
 		// Not resetVault(): in wdio-obsidian-service 3.5.0 it garbles Japanese text in the notes it restores.
 		for (const path of ['.obsidian/daily-notes.json', `日記/${await today()}.md`]) {
 			await obsidianPage.write(path, readFileSync(`test/output/vault/${path}`, 'utf8'));
@@ -178,8 +180,11 @@ describe('daygrid', () => {
 			const component = new obsidian.Component();
 			component.load();
 			await obsidian.MarkdownRenderer.render(app, '```daygrid\nhabits: 読書\n```', page, '', component);
-			while (!page.querySelector('.daygrid-scroll')) await wait(30);
-			const scroller = page.querySelector('.daygrid-scroll')!;
+			let scroller = page.querySelector('.daygrid-scroll');
+			while (!scroller) {
+				await wait(30);
+				scroller = page.querySelector('.daygrid-scroll');
+			}
 
 			const seen: Record<string, [actual: number, wanted: number]> = {};
 			/** Waits for the heatmap to scroll to `wanted`, and checks that it stays there. */
@@ -317,7 +322,9 @@ describe('daygrid', () => {
 
 	// Last, because it restarts Obsidian in Japanese.
 	it('takes pictures of the demo page in Japanese', async () => {
-		await browser.execute(() => window.localStorage.setItem('language', 'ja'));
+		await browser.execute(() => {
+			window.localStorage.setItem('language', 'ja');
+		});
 		await browser.executeObsidianCommand('app:reload');
 		await browser.waitUntil(
 			async () =>

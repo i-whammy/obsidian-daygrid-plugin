@@ -25,7 +25,9 @@ function drawNavigation(
 	const button = (icon: string, label: string, pages: number) => {
 		const el = nav.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': label } });
 		setIcon(el, icon);
-		el.addEventListener('click', () => movePage(pages));
+		el.addEventListener('click', () => {
+			movePage(pages);
+		});
 	};
 	button('chevron-left', messages.previous, -1);
 	nav.createSpan({ cls: 'daygrid-period', text: periodLabel(period, messages) });
@@ -84,7 +86,9 @@ function drawMonth(container: HTMLElement, { days, rows }: Heatmap, messages: Me
 		const tr = body.insertRow();
 		if (row.color) setColor(tr, row.color);
 		tr.createEl('th', { cls: 'daygrid-name', text: row.name });
-		days.forEach((_, index) => drawCell(tr.insertCell(), days, row, index, messages));
+		days.forEach((_, index) => {
+			drawCell(tr.insertCell(), days, row, index, messages);
+		});
 	}
 }
 
@@ -102,7 +106,7 @@ function drawCell(parent: HTMLElement, days: Day[], row: HabitRow, index: number
 	}
 	if (day.when !== 'future') {
 		// Obsidian shows aria-label as the hover tooltip.
-		const weekday = moment.weekdaysMin()[day.weekday];
+		const weekday = moment.weekdaysMin(day.weekday);
 		cell.setAttribute('aria-label', `${day.date} (${weekday}) ${row.name}: ${messages.status[status]}`);
 	}
 }

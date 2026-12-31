@@ -33,7 +33,7 @@ const ja: Messages = {
 			case 'no-habits':
 				return '「habits」に習慣を1つ以上書いてください';
 			case 'habit-without-name':
-				return `habitsの${problem.position}番目に「name」がありません`;
+				return `habitsの${String(problem.position)}番目に「name」がありません`;
 			case 'unknown-key':
 				return `「${problem.key}」という項目はありません（使える項目: ${problem.known.join(', ')}）`;
 			case 'view':
@@ -77,7 +77,7 @@ const en: Messages = {
 			case 'no-habits':
 				return 'List at least one habit under "habits"';
 			case 'habit-without-name':
-				return `Habit ${problem.position} has no "name"`;
+				return `Habit ${String(problem.position)} has no "name"`;
 			case 'unknown-key':
 				return `Unknown key "${problem.key}" (known keys: ${problem.known.join(', ')})`;
 			case 'view':

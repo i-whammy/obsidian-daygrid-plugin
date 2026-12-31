@@ -73,6 +73,7 @@ test/make-demo-vault.mjs  見本の保管庫を作る（E2Eでも使う）
 - 単体テストはVitestで、domainとusecaseのexportされた関数だけを対象にする。handlerとdriverはE2Eで確かめる
 - 日付は `YYYY-MM-DD` の文字列で扱う（時差で日がずれないようにするため）
 - 画面の文言は `src/handler/messages.ts` に日本語と英語の両方を書く
+- Lintは `strictTypeChecked` と `switch-exhaustiveness-check` を、ルールを緩めるオプションなしで使う（ユーザーの指定、2026-12-31）。`@typescript-eslint/no-misused-promises` だけは、Obsidianの `then()` を誤検出しない `obsidianmd/no-misused-promises` が代わりをするためオフ
 - `package.json` の `build` は本番ビルド専用にする（公式の自動審査が実行するため）
 - `tsconfig.json` の `esModuleInterop` は外さない。コミュニティの審査がこの設定で型を調べるため。`moment()` は呼べない型になるので、`moment.utc()` などの関数を使う
 - GitHub Actionsの `uses` は、タグではなくcommit hash（40桁）で指定し、後ろに `# v6.1.0` のように版を書く。タグは後から別のコードに付け替えられるため
